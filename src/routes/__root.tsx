@@ -5,6 +5,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -13,6 +14,8 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "sonner";
 import { OnboardingGate } from "@/components/OnboardingGate";
+import { MobileNavigation } from "@/components/MobileNavigation";
+import { showMobileNavigation } from "@/lib/mobile-navigation";
 
 function NotFoundComponent() {
   return (
@@ -75,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "robots", content: "noindex, follow" },
       { title: "TeamUp | Find Athletes, Replace Teammates & Pass On Race Spots" },
       { name: "description", content: "Find athletes to replace teammates, take over spots, or join competitions like HYROX, Turf Games, and DEKA. Get on the start line even when plans change" },
@@ -116,12 +119,16 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <OnboardingGate />
-        <Outlet />
+        <div className={showMobileNavigation(pathname) ? "mobile-nav-content" : undefined}>
+          <Outlet />
+        </div>
+        <MobileNavigation />
         <Toaster richColors position="top-center" />
       </AuthProvider>
     </QueryClientProvider>

@@ -208,7 +208,7 @@ function ListingDetail() {
           </div>
         )}
         {isMine ? (isExpired ? null : (
-          <div className="sticky bottom-4 mt-6 flex flex-col gap-2 sm:flex-row">
+          <div className="mobile-bottom-action sticky bottom-4 mt-6 flex flex-col gap-2 sm:flex-row">
             <Link
               to="/listings/$id/edit"
               params={{ id }}
@@ -226,7 +226,7 @@ function ListingDetail() {
             </button>
           </div>
         )) : author && !isExpired && listing.is_active && (
-          <div className="sticky bottom-4 mt-6">
+          <div className="mobile-bottom-action sticky bottom-4 mt-6">
             <button
               onClick={onMessage}
               disabled={startMut.isPending}

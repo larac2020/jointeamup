@@ -15,3 +15,5 @@
 - [x] Demo videos (motion + generated) as files + hidden unlisted page /demo-video-<token> (noindex)
 
 - [x] Find athletes: opt-in toggle, team-up profile fields, Search tabs (/feed, /athletes), direct messaging, one-time prompts; tested and test data removed.
+
+- [x] Add mobile bottom navigation with safe-area spacing; verify signed-in/out at 375x812 and desktop remains unchanged.

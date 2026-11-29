@@ -41,6 +41,7 @@
 }
 
 :root {
+  --mobile-nav-height: calc(4rem + env(safe-area-inset-bottom, 0px));
   --radius: 0.875rem;
 
   /* Acid Green / Black / Off-white palette */
@@ -116,5 +117,19 @@
   .shadow-card { box-shadow: var(--shadow-card); }
   .ring-blaze {
     box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--primary);
+  }
+}
+
+.mobile-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (width < 48rem) {
+  .mobile-nav-content {
+    padding-bottom: var(--mobile-nav-height);
+  }
+
+  .mobile-nav-content .mobile-bottom-action {
+    bottom: calc(var(--mobile-nav-height) + 1rem);
   }
 }
