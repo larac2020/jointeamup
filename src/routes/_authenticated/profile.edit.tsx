@@ -1,14 +1,14 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Loader2, Plus, X, Upload, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { updateProfile } from "@/lib/profiles.functions";
-import { experienceLevels, prPresets } from "@/lib/types";
-import { ALL_DIVISIONS, AVAILABLE_FOR_MAX, COMPETE_CATEGORIES, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS } from "@/lib/athlete-directory";
+import { prPresets } from "@/lib/types";
+import { ALL_DIVISIONS, ANY_DIVISION, DIRECTORY_LEVELS, profileDivisionGroups, normalizeStrengths, AVAILABLE_FOR_MAX, COMPETE_CATEGORIES, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS } from "@/lib/athlete-directory";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
 import { fileToDataUrl } from "@/lib/image-utils";
 
@@ -23,6 +23,7 @@ function EditProfile() {
   const { session, profile, loading, refresh } = useAuth();
   const navigate = useNavigate();
   const updateFn = useServerFn(updateProfile);
+  const qc = useQueryClient();
 
   const [firstName, setFirstName] = useState("");
   const [nickname, setNickname] = useState("");
@@ -116,7 +117,7 @@ function EditProfile() {
     setCategory(profile.compete_category ?? "");
     setDivisions(profile.divisions ?? []);
     setTravel(profile.travel ?? "");
-    setStrengths(profile.strengths ?? []);
+    setStrengths(normalizeStrengths(profile.strengths ?? []));
     setAvailableFor(profile.available_for ?? "");
   }, [profile]);
 
@@ -152,6 +153,7 @@ function EditProfile() {
       }),
     onSuccess: async () => {
       await refresh();
+      await Promise.all([qc.invalidateQueries({ queryKey: ["athletes"] }), qc.invalidateQueries({ queryKey: ["profiles"] })]);
       toast.success("Profile saved");
       if (session) navigate({ to: "/profile/$id", params: { id: session.user.id } });
     },
@@ -262,7 +264,7 @@ function EditProfile() {
 
           <Group label="Experience level">
             <div className="flex flex-wrap gap-2">
-              {experienceLevels.map((lvl) => {
+              {DIRECTORY_LEVELS.map((lvl) => {
                 const on = experience === lvl;
                 return (
                   <button
@@ -325,15 +327,17 @@ function EditProfile() {
             <Group label="Category I compete in">
               <Chips options={COMPETE_CATEGORIES.map((c) => c.value)} labels={{ Men: "Men's", Women: "Women's" }} value={category ? [category] : []} onChange={(v) => setCategory(v.filter((x) => x !== category)[0] ?? "")} />
             </Group>
-            <Group label="Level / division">
-              <p className="mb-1.5 text-[10px] text-muted-foreground">Turf Games: Everyday, Intermediate, Elite · HYROX: Open, Pro</p>
-              <Chips options={[...ALL_DIVISIONS]} value={divisions} onChange={setDivisions} />
-            </Group>
+            {profileDivisionGroups(sports).map((group) => (
+              <Group key={group.competition} label={`${group.competition} division`}>
+                <Chips options={group.options} value={divisions} onChange={setDivisions} />
+              </Group>
+            ))}
+            <Chips options={[ANY_DIVISION]} value={divisions} onChange={setDivisions} />
             <Group label="Willing to travel">
               <Chips options={[...TRAVEL_OPTIONS]} value={travel ? [travel] : []} onChange={(v) => setTravel(v.filter((x) => x !== travel)[0] ?? "")} />
             </Group>
             <Group label="Strengths"><Chips options={[...STRENGTHS]} value={strengths} onChange={setStrengths} /></Group>
-            <Field label={`Available for (${availableFor.length}/${AVAILABLE_FOR_MAX})`} value={availableFor} onChange={(v) => setAvailableFor(v.slice(0, AVAILABLE_FOR_MAX))} placeholder="Spring 2027, weekends only…" />
+            <Field label={`Note to teams (${availableFor.length}/${AVAILABLE_FOR_MAX})`} value={availableFor} onChange={(v) => setAvailableFor(v.slice(0, AVAILABLE_FOR_MAX))} placeholder="e.g. free from March, weekends only, keen on Turf London" />
           </div>
 
           <Group label="Gyms">

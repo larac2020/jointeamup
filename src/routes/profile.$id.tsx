@@ -11,6 +11,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { listListingsByAuthor } from "@/lib/listings.functions";
 import { fallbackAvatar } from "@/lib/types";
 import { categoryText } from "@/lib/athlete-directory";
+import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
 import { useMessageAthlete } from "@/hooks/use-message-athlete";
 
 const profilePublicUrl = (id: string) => `https://jointeamup.lovable.app/profile/${id}`;
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/profile/$id")({
 
 function Profile() {
   const { id } = Route.useParams();
-  const { user, signOut } = useAuth();
+  const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { data: a } = useSuspenseQuery(profileQO(id));
   const myListingsQ = useQuery({
@@ -54,6 +55,7 @@ function Profile() {
     enabled: !!a,
   });
   const isMe = user?.id === id;
+  const visibility = useDirectoryVisibility();
   const [activePhoto, setActivePhoto] = useState(0);
   const { message, pending: messagePending } = useMessageAthlete();
 
@@ -149,6 +151,7 @@ function Profile() {
                   <h1 className="font-display text-4xl leading-none tracking-wide md:text-5xl">
                     {a.first_name} {a.age ? <span className="text-muted-foreground">· {a.age}</span> : null}
                   </h1>
+                  {isMe && <div className="mt-2"><Button variant="outline" size="sm" role="switch" aria-checked={!!profile?.show_in_directory} disabled={visibility.isPending} className="h-auto whitespace-normal rounded-full text-xs" onClick={() => profile?.onboarded ? visibility.mutate(!profile.show_in_directory) : void navigate({ to: "/onboarding" })}>{profile?.show_in_directory ? "Visible in Find athletes" : "Hidden from Find athletes"}</Button></div>}
                   {a.nickname && <p className="mt-1 text-sm font-bold uppercase tracking-[0.2em] text-primary">"{a.nickname}"</p>}
                   <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5" /> From {a.from_location ?? "—"} · Lives in {a.lives_in ?? "—"}
@@ -214,10 +217,10 @@ function Profile() {
                 <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                   {a.open_formats.length > 0 && <TeamUpRow label="Formats" value={a.open_formats.join(", ")} />}
                   {a.compete_category && <TeamUpRow label="Category" value={categoryText(a.compete_category) ?? ""} />}
-                  {a.divisions.length > 0 && <TeamUpRow label="Level / division" value={a.divisions.join(", ")} />}
+                  {a.divisions.length > 0 && <TeamUpRow label="Divisions" value={a.divisions.join(", ")} />}
                   {a.travel && <TeamUpRow label="Willing to travel" value={a.travel} />}
                   {a.strengths.length > 0 && <TeamUpRow label="Strengths" value={a.strengths.join(", ")} />}
-                  {a.available_for && <TeamUpRow label="Available for" value={a.available_for} />}
+                  {a.available_for && <TeamUpRow label="Note to teams" value={a.available_for} />}
                 </dl>
               </div>
             )}

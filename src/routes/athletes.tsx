@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
@@ -8,14 +8,17 @@ import { SearchTabs } from "@/components/SearchTabs";
 import { AthleteCard } from "@/components/AthleteCard";
 import { useAuth } from "@/lib/auth";
 import { useMessageAthlete } from "@/hooks/use-message-athlete";
-import { listDirectoryAthletes } from "@/lib/profiles.functions";
-import { COMPETE_CATEGORIES, DIRECTORY_COMPETITIONS, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS, athleteCount, divisionOptions } from "@/lib/athlete-directory";
+import { Button } from "@/components/ui/button";
+import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
+import { getProfile, listDirectoryAthletes } from "@/lib/profiles.functions";
+import { COMPETE_CATEGORIES, DIRECTORY_LEVELS, pinOwnAthlete, DIRECTORY_COMPETITIONS, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS, athleteCount, divisionOptions } from "@/lib/athlete-directory";
 
 const searchSchema = z.object({
   q: fallback(z.string(), "").default(""),
   competition: fallback(z.string(), "").default(""),
   format: fallback(z.string(), "").default(""),
   category: fallback(z.string(), "").default(""),
+  level: fallback(z.string(), "").default(""),
   division: fallback(z.string(), "").default(""),
   location: fallback(z.string(), "").default(""),
   travel: fallback(z.string(), "").default(""),
@@ -34,7 +37,8 @@ const pick = <T extends string>(v: string, list: readonly T[]) => (list as reado
 function Athletes() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/athletes" });
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const visibility = useDirectoryVisibility();
   const { message, pending } = useMessageAthlete();
   // Keep shareable URLs short: drop filters left on "Any".
   const set = (patch: Partial<Filters>) => void navigate({
@@ -48,15 +52,17 @@ function Athletes() {
     competition: s.competition || undefined,
     format: pick(s.format, OPEN_FORMATS),
     category: pick(s.category, ["Men", "Women"] as const),
+    level: pick(s.level, DIRECTORY_LEVELS),
     division: div.options.includes(s.division) ? s.division : undefined,
     location: s.location.trim().slice(0, 80) || undefined,
     travel: pick(s.travel, TRAVEL_OPTIONS),
     strengths: s.strengths.filter((x): x is (typeof STRENGTHS)[number] => (STRENGTHS as readonly string[]).includes(x)),
-    exclude_id: user?.id,
   };
   const q = useQuery({ queryKey: ["athletes", filters], queryFn: () => listDirectoryAthletes({ data: filters }) });
-  const athletes = (q.data ?? []).filter((a) => a.id !== user?.id);
-  const active = [s.q, s.competition, s.format, s.category, s.division, s.location, s.travel].filter(Boolean).length + s.strengths.length;
+  const ownQ = useQuery({ queryKey: ["profiles", user?.id], queryFn: () => user ? getProfile({ data: { id: user.id } }) : null, enabled: !!user && !!profile?.onboarded && !!profile.show_in_directory });
+  const own = profile?.onboarded && profile.show_in_directory && ownQ.data?.show_in_directory ? ownQ.data : null;
+  const athletes = pinOwnAthlete((q.data ?? []).filter((a) => a.id !== user?.id), own);
+  const active = [s.q, s.competition, s.format, s.category, s.level, s.division, s.location, s.travel].filter(Boolean).length + s.strengths.length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -65,6 +71,10 @@ function Athletes() {
         <p className="text-sm font-bold uppercase tracking-[0.25em] text-primary">Search</p>
         <h1 className="mt-1 font-display text-5xl tracking-wide">Find athletes</h1>
         <div className="mt-5"><SearchTabs active="athletes" /></div>
+        {user && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-border py-3 text-sm">
+          <span>{profile?.onboarded && profile.show_in_directory ? "You're visible to teams" : "Teams can't find you"}</span>
+          {!profile?.onboarded ? <Button asChild variant="outline" size="sm"><Link to="/onboarding">Complete profile</Link></Button> : <Button variant="outline" size="sm" disabled={visibility.isPending} onClick={() => visibility.mutate(!profile.show_in_directory)}>{profile.show_in_directory ? "Hide me" : "Show me"}</Button>}
+        </div>}
 
         <div className="mt-6 grid gap-4 md:grid-cols-[280px_1fr]">
           <aside className="h-fit space-y-3 rounded-2xl border border-border bg-card p-5 shadow-card md:sticky md:top-20">
@@ -77,7 +87,8 @@ function Athletes() {
             <Select label="Competition" value={s.competition} onChange={(v) => set({ competition: v, division: "" })} options={[...DIRECTORY_COMPETITIONS]} />
             <Select label="Format" value={s.format} onChange={(v) => set({ format: v })} options={[...OPEN_FORMATS]} />
             <Select label="Category" value={s.category} onChange={(v) => set({ category: v })} options={COMPETE_CATEGORIES.map((c) => ({ ...c }))} />
-            <Select label={div.label} value={div.options.includes(s.division) ? s.division : ""} onChange={(v) => set({ division: v })} options={div.options} />
+            <Select label="Level" value={s.level} onChange={(v) => set({ level: v })} options={[...DIRECTORY_LEVELS]} />
+            {div.options.length > 0 && <Select label="Division" value={div.options.includes(s.division) ? s.division : ""} onChange={(v) => set({ division: v })} options={div.options} />}
             <div>
               <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">City / location</label>
               <input aria-label="City / location" value={s.location} onChange={(e) => set({ location: e.target.value })} placeholder="London" maxLength={80}
@@ -104,7 +115,7 @@ function Athletes() {
           <section>
             <p className="mb-3 text-xs font-bold tracking-wider text-muted-foreground">{q.isLoading ? "Loading…" : athleteCount(athletes.length)}</p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {athletes.map((a) => <AthleteCard key={a.id} athlete={a} onMessage={() => message(a.id)} pending={pending} />)}
+              {athletes.map((a) => <AthleteCard key={a.id} athlete={a} onMessage={() => message(a.id)} pending={pending} isOwn={a.id === user?.id} />)}
             </div>
             {athletes.length === 0 && !q.isLoading && (
               <div className="rounded-2xl border border-dashed border-border p-10 text-center">

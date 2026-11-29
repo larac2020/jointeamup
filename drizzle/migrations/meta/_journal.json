@@ -78,6 +78,13 @@
       "when": 1795881046825,
       "tag": "0010_athlete_directory",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795986578226,
+      "tag": "0011_expand_athlete_directory_choices",
+      "breakpoints": true
     }
   ]
 }

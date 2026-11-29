@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createPublicSupabaseClient } from "@/lib/supabase-public.server";
 import type { ProfilePublic } from "@/lib/types";
-import { ALL_DIVISIONS, AVAILABLE_FOR_MAX, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS, divisionOptions } from "@/lib/athlete-directory";
+import { ALL_DIVISIONS, AVAILABLE_FOR_MAX, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS, DIRECTORY_LEVELS, ANY_DIVISION, normalizeStrengths, divisionOptions } from "@/lib/athlete-directory";
 
 // Public-facing columns only. Excludes `onboarded` and timestamps.
 // Owner-side edit flows fetch the full row through the authenticated Supabase client,
@@ -13,7 +13,7 @@ const COLS =
 
 // "Looking to team up" details are only public while the athlete is opted in.
 function publicShape(row: ProfilePublic): ProfilePublic {
-  if (row.show_in_directory) return row;
+  if (row.show_in_directory) return { ...row, strengths: normalizeStrengths(row.strengths) };
   return { ...row, open_formats: [], compete_category: null, divisions: [], travel: null, strengths: [], available_for: null };
 }
 
@@ -59,11 +59,11 @@ const directorySchema = z.object({
   competition: z.string().max(60).optional(),
   format: z.enum(OPEN_FORMATS).optional(),
   category: z.enum(["Men", "Women"]).optional(),
+  level: z.enum(DIRECTORY_LEVELS).optional(),
   division: z.string().max(40).optional(),
   location: z.string().trim().max(80).optional(),
   travel: z.enum(TRAVEL_OPTIONS).optional(),
-  strengths: z.array(z.enum(STRENGTHS)).max(6).optional(),
-  exclude_id: z.string().uuid().optional(),
+  strengths: z.array(z.enum(STRENGTHS)).max(STRENGTHS.length).optional(),
 }).default({});
 
 // Clean free text before it goes into a PostgREST or() filter.
@@ -77,7 +77,6 @@ export const listDirectoryAthletes = createServerFn({ method: "POST" })
     let q = supabase.from("profiles").select(COLS)
       .eq("onboarded", true).eq("show_in_directory", true)
       .order("updated_at", { ascending: false }).limit(100);
-    if (data.exclude_id) q = q.neq("id", data.exclude_id);
     const text = data.query ? safeText(data.query) : "";
     if (text) q = q.or(`first_name.ilike.%${text}%,nickname.ilike.%${text}%,lives_in.ilike.%${text}%`);
     const loc = data.location ? safeText(data.location) : "";
@@ -87,9 +86,10 @@ export const listDirectoryAthletes = createServerFn({ method: "POST" })
     if (data.category) q = q.eq("compete_category", data.category);
     if (data.travel) q = q.eq("travel", data.travel);
     if (data.strengths?.length) q = q.contains("strengths", data.strengths);
+    if (data.level) q = q.eq("experience", data.level);
     if (data.division) {
       const d = divisionOptions(data.competition ?? "");
-      if (d.options.includes(data.division)) q = d.field === "experience" ? q.eq("experience", data.division) : q.contains("divisions", [data.division]);
+      if (d.options.includes(data.division)) q = q.overlaps("divisions", [data.division, ANY_DIVISION]);
     }
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
@@ -118,9 +118,9 @@ const updateSchema = z.object({
   show_in_directory: z.boolean(),
   open_formats: z.array(z.enum(OPEN_FORMATS)).max(5),
   compete_category: z.enum(["Men", "Women"]).nullable(),
-  divisions: z.array(z.enum(ALL_DIVISIONS)).max(5),
+  divisions: z.array(z.enum(ALL_DIVISIONS)).max(ALL_DIVISIONS.length),
   travel: z.enum(TRAVEL_OPTIONS).nullable(),
-  strengths: z.array(z.enum(STRENGTHS)).max(6),
+  strengths: z.array(z.enum(STRENGTHS)).max(STRENGTHS.length),
   available_for: z.string().trim().max(AVAILABLE_FOR_MAX).nullable(),
   onboarded: z.boolean().optional(),
 });

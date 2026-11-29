@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { Loader2, MapPin, MessageSquare } from "lucide-react";
 import { fallbackAvatar, type ProfilePublic } from "@/lib/types";
+import { Button } from "@/components/ui/button";
 import { categoryText } from "@/lib/athlete-directory";
 
-export function AthleteCard({ athlete, onMessage, pending }: { athlete: ProfilePublic; onMessage: () => void; pending?: boolean }) {
+export function AthleteCard({ athlete, onMessage, pending, isOwn = false }: { athlete: ProfilePublic; onMessage: () => void; pending?: boolean; isOwn?: boolean }) {
   const photo = athlete.avatar_url ?? athlete.photos[0] ?? fallbackAvatar(athlete.id);
-  const level = [...athlete.divisions, ...(athlete.experience ? [athlete.experience] : [])];
+  const level = [...new Set([...(athlete.experience ? [athlete.experience] : []), ...athlete.divisions])];
   const category = categoryText(athlete.compete_category);
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card">
@@ -15,7 +16,7 @@ export function AthleteCard({ athlete, onMessage, pending }: { athlete: ProfileP
         </div>
         <div className="space-y-2 p-4">
           <div>
-            <h3 className="font-display text-2xl leading-none tracking-wide">{athlete.first_name}</h3>
+            <div className="flex items-center gap-2"><h3 className="font-display text-2xl leading-none tracking-wide">{athlete.first_name}</h3>{isOwn && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">You</span>}</div>
             {athlete.lives_in && <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3" /> {athlete.lives_in}</p>}
           </div>
           {athlete.sports.length > 0 && (
@@ -27,13 +28,12 @@ export function AthleteCard({ athlete, onMessage, pending }: { athlete: ProfileP
             <p className="text-xs font-semibold text-foreground/80">{[category, ...level].filter(Boolean).join(" · ")}</p>
           )}
           {athlete.strengths.length > 0 && <p className="text-xs text-muted-foreground">Strengths: {athlete.strengths.slice(0, 3).join(", ")}</p>}
-          {athlete.available_for && <p className="text-xs text-muted-foreground">Available for: <span className="font-semibold text-foreground">{athlete.available_for}</span></p>}
         </div>
       </Link>
       <div className="p-4 pt-0">
-        <button onClick={onMessage} disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-95 disabled:opacity-60">
+        {isOwn ? <Button asChild className="w-full rounded-full"><Link to="/profile/edit">Edit profile</Link></Button> : <Button onClick={onMessage} disabled={pending} className="w-full rounded-full text-xs font-bold uppercase tracking-wider">
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquare className="h-4 w-4" />} Message
-        </button>
+        </Button>}
       </div>
     </article>
   );
