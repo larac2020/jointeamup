@@ -52,7 +52,6 @@ function EditProfile() {
 
   const [bio, setBio] = useState("");
   const [experience, setExperience] = useState("");
-  const [lookingFor, setLookingFor] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const [showInDirectory, setShowInDirectory] = useState(false);
   const [openFormats, setOpenFormats] = useState<string[]>([]);
@@ -110,7 +109,6 @@ function EditProfile() {
     setPrs(profile.prs ?? []);
     setBio(profile.bio ?? "");
     setExperience(profile.experience ?? "");
-    setLookingFor(profile.looking_for ?? "");
     setPhotos(profile.photos ?? []);
     setShowInDirectory(!!profile.show_in_directory);
     setOpenFormats(profile.open_formats ?? []);
@@ -139,7 +137,6 @@ function EditProfile() {
           prs,
           bio: bio.trim() || null,
           experience: experience.trim() || null,
-          looking_for: lookingFor.trim() || null,
           photos,
           show_in_directory: showInDirectory,
           open_formats: openFormats as (typeof OPEN_FORMATS)[number][],
@@ -281,19 +278,6 @@ function EditProfile() {
               })}
             </div>
           </Group>
-
-          <Group label={`Looking for (${lookingFor.length}/280)`}>
-            <textarea
-              value={lookingFor}
-              onChange={(e) => setLookingFor(e.target.value.slice(0, 280))}
-              rows={2}
-              placeholder="Doubles partner for HYROX Berlin, mixed team, weekend training crew…"
-              className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 ring-ring/40"
-            />
-          </Group>
-
-
-
 
           <Group label="Competitions *">
             <div className="flex flex-wrap gap-2">

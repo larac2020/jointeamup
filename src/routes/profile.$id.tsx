@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { Dumbbell, LogOut, MapPin, MessageSquare, Settings, Share2, Skull, Sparkles, Target, Trophy, Zap } from "lucide-react";
+import { Camera, Dumbbell, ImagePlus, LogOut, Pencil, MapPin, MessageSquare, Settings, Share2, Skull, Sparkles, Target, Trophy, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Header } from "@/components/Header";
@@ -13,6 +13,7 @@ import { fallbackAvatar } from "@/lib/types";
 import { categoryText } from "@/lib/athlete-directory";
 import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
 import { useMessageAthlete } from "@/hooks/use-message-athlete";
+import { PhotoManager, SectionEditor, type ProfileSection } from "@/components/ProfileSectionEditor";
 
 const profilePublicUrl = (id: string) => `https://jointeamup.lovable.app/profile/${id}`;
 
@@ -58,6 +59,8 @@ function Profile() {
   const visibility = useDirectoryVisibility();
   const [activePhoto, setActivePhoto] = useState(0);
   const { message, pending: messagePending } = useMessageAthlete();
+  const [editing, setEditing] = useState<ProfileSection | null>(null);
+  const [managingPhotos, setManagingPhotos] = useState(false);
 
   useEffect(() => {
     if (!a && isMe) void navigate({ to: "/onboarding", replace: true });
@@ -75,9 +78,13 @@ function Profile() {
     );
   }
 
+  // The owner sees their own full profile (team-up fields are blanked publicly while hidden).
+  const d = isMe && profile ? ({ ...a, ...profile } as typeof a) : a;
+  const edit = (section: ProfileSection) => (isMe ? () => setEditing(section) : undefined);
+  const teamUpFilled = d.open_formats.length > 0 || !!d.compete_category || !!d.travel || d.strengths.length > 0 || !!d.available_for;
   const avatar = a.avatar_url ?? fallbackAvatar(a.id);
   const myListings = myListingsQ.data ?? [];
-  const gallery = [a.avatar_url, ...(a.photos ?? [])].filter((u): u is string => !!u).slice(0, 5);
+  const gallery = [d.avatar_url, ...(d.photos ?? [])].filter((u): u is string => !!u).slice(0, 5);
   const hasGallery = gallery.length > 0;
 
   const onShare = async () => {
@@ -105,8 +112,16 @@ function Profile() {
       <main className="mx-auto max-w-4xl px-4 py-4 md:py-8">
         <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
           {/* Scrollable photo gallery — main + up to 4 extras */}
+          {isMe && !hasGallery && (
+            <button type="button" onClick={() => setManagingPhotos(true)} className="m-2 flex h-48 w-[calc(100%-1rem)] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/40 text-sm font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent">
+              <ImagePlus className="h-7 w-7" /> Add your first photo
+            </button>
+          )}
           {hasGallery && (
             <div className="relative">
+              {isMe && (
+                <Button variant="outline" size="sm" onClick={() => setManagingPhotos(true)} className="absolute left-4 top-4 z-10 hidden rounded-full bg-background/90 backdrop-blur md:inline-flex"><Camera className="h-4 w-4" />Add / edit photos</Button>
+              )}
               <div
                 className="flex snap-x snap-mandatory gap-2 overflow-x-auto p-2 scroll-smooth"
                 onScroll={(e) => {
@@ -134,13 +149,18 @@ function Profile() {
                   </div>
                 </>
               )}
+              {isMe && (
+                <div className="px-2 pb-1 md:hidden">
+                  <Button variant="outline" size="sm" onClick={() => setManagingPhotos(true)} className="w-full rounded-full"><Camera className="h-4 w-4" />Add / edit photos</Button>
+                </div>
+              )}
             </div>
           )}
 
           <div className="px-6 pb-6 pt-4 md:px-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-4 md:gap-5">
-                {!hasGallery && (
+                {!hasGallery && !isMe && (
                   <img
                     src={avatar}
                     alt={`${a.first_name} avatar`}
@@ -188,81 +208,75 @@ function Profile() {
               </div>
             </div>
 
-            {a.sports.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
-                {a.sports.map((s) => (
+            <EditableSection title="Competitions & level" onEdit={edit("competitions")} empty={d.sports.length === 0 && !d.experience} emptyText="Add your competitions and level" isMe={isMe}>
+              <div className="flex flex-wrap gap-2">
+                {d.sports.map((s) => (
                   <span key={s} className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider">{s}</span>
                 ))}
+                {d.divisions.map((v) => (
+                  <span key={v} className="rounded-full border border-border px-3 py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{v}</span>
+                ))}
               </div>
-            )}
+            </EditableSection>
 
-            {a.bio && (
-              <p className="mt-6 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-foreground/80">{a.bio}</p>
-            )}
+            <EditableSection title="About" onEdit={edit("about")} empty={!d.bio} emptyText="Add a short bio" isMe={isMe}>
+              <p className="max-w-2xl whitespace-pre-line text-sm leading-relaxed text-foreground/80">{d.bio}</p>
+            </EditableSection>
 
-            {a.looking_for && (
-              <div className="mt-6 rounded-2xl border border-magenta/30 bg-magenta/5 p-4">
-                <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-magenta">
-                  <Target className="h-3.5 w-3.5" /> Looking for
-                </p>
-                <p className="mt-1 text-sm">{a.looking_for}</p>
-              </div>
-            )}
-
-            {a.show_in_directory && (a.open_formats.length > 0 || a.compete_category || a.divisions.length > 0 || a.travel || a.strengths.length > 0 || a.available_for) && (
+            {(isMe || (d.show_in_directory && teamUpFilled)) && (
               <div className="mt-6 rounded-2xl border border-primary/30 bg-accent/40 p-4">
-                <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                  <Target className="h-3.5 w-3.5" /> Looking to team up
-                </p>
-                <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                  {a.open_formats.length > 0 && <TeamUpRow label="Formats" value={a.open_formats.join(", ")} />}
-                  {a.compete_category && <TeamUpRow label="Category" value={categoryText(a.compete_category) ?? ""} />}
-                  {a.divisions.length > 0 && <TeamUpRow label="Divisions" value={a.divisions.join(", ")} />}
-                  {a.travel && <TeamUpRow label="Willing to travel" value={a.travel} />}
-                  {a.strengths.length > 0 && <TeamUpRow label="Strengths" value={a.strengths.join(", ")} />}
-                  {a.available_for && <TeamUpRow label="Note to teams" value={a.available_for} />}
-                </dl>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                    <Target className="h-3.5 w-3.5" /> Looking to team up
+                  </p>
+                  {isMe && <EditButton label="Looking to team up" onClick={() => setEditing("teamup")} />}
+                </div>
+                {teamUpFilled ? (
+                  <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                    {d.open_formats.length > 0 && <TeamUpRow label="Formats" value={d.open_formats.join(", ")} />}
+                    {d.compete_category && <TeamUpRow label="Category" value={categoryText(d.compete_category) ?? ""} />}
+                    {d.divisions.length > 0 && <TeamUpRow label="Divisions" value={d.divisions.join(", ")} />}
+                    {d.travel && <TeamUpRow label="Willing to travel" value={d.travel} />}
+                    {d.strengths.length > 0 && <TeamUpRow label="Strengths" value={d.strengths.join(", ")} />}
+                    {d.available_for && <TeamUpRow label="Note to teams" value={d.available_for} />}
+                  </dl>
+                ) : <AddPrompt text="Add your strengths and formats" onClick={() => setEditing("teamup")} />}
               </div>
             )}
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <Card icon={Sparkles} tint="text-primary" title="Superpower" body={a.superpower ?? "—"} />
-              <Card icon={Skull} tint="text-secondary" title="Kryptonite" body={a.kryptonite ?? "—"} />
-            </div>
-
-
-            {a.prs.length > 0 && (
-              <Section title="Personal bests" icon={Trophy}>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {a.prs.map((p) => (
-                    <div key={p.name} className="rounded-xl bg-muted/60 p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{p.name}</p>
-                      <p className="mt-0.5 font-display text-2xl tracking-wide">{p.value}</p>
-                    </div>
-                  ))}
-                </div>
-              </Section>
+            {(isMe || d.superpower || d.kryptonite) && (
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                <Card icon={Sparkles} tint="text-primary" title="Superpower" body={d.superpower} isMe={isMe} onEdit={() => setEditing("traits")} emptyText="Add your superpower" />
+                <Card icon={Skull} tint="text-secondary" title="Kryptonite" body={d.kryptonite} isMe={isMe} onEdit={() => setEditing("traits")} emptyText="Add your kryptonite" />
+              </div>
             )}
 
-            {a.competitions.length > 0 && (
-              <Section title="Competitions completed" icon={Trophy}>
-                <div className="flex flex-wrap gap-2">
-                  {a.competitions.map((c) => (
-                    <span key={c} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold">{c}</span>
-                  ))}
-                </div>
-              </Section>
-            )}
+            <EditableSection title="Personal bests" icon={Trophy} onEdit={edit("prs")} empty={d.prs.length === 0} emptyText="Add your personal bests" isMe={isMe}>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {d.prs.map((p) => (
+                  <div key={p.name} className="rounded-xl bg-muted/60 p-3">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{p.name}</p>
+                    <p className="mt-0.5 font-display text-2xl tracking-wide">{p.value}</p>
+                  </div>
+                ))}
+              </div>
+            </EditableSection>
 
-            {a.gyms.length > 0 && (
-              <Section title="Gyms" icon={Dumbbell}>
-                <div className="flex flex-wrap gap-2">
-                  {a.gyms.map((g) => (
-                    <span key={g} className="rounded-full bg-muted/60 px-3 py-1.5 text-xs font-semibold">{g}</span>
-                  ))}
-                </div>
-              </Section>
-            )}
+            <EditableSection title="Competitions completed" icon={Trophy} onEdit={edit("completed")} empty={d.competitions.length === 0} emptyText="Add competitions you've done" isMe={isMe}>
+              <div className="flex flex-wrap gap-2">
+                {d.competitions.map((c) => (
+                  <span key={c} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold">{c}</span>
+                ))}
+              </div>
+            </EditableSection>
+
+            <EditableSection title="Gyms" icon={Dumbbell} onEdit={edit("gyms")} empty={d.gyms.length === 0} emptyText="Add your gyms" isMe={isMe}>
+              <div className="flex flex-wrap gap-2">
+                {d.gyms.map((g) => (
+                  <span key={g} className="rounded-full bg-muted/60 px-3 py-1.5 text-xs font-semibold">{g}</span>
+                ))}
+              </div>
+            </EditableSection>
           </div>
         </div>
 
@@ -287,6 +301,35 @@ function Profile() {
           </div>
         )}
       </main>
+      {isMe && editing && <SectionEditor key={editing} section={editing} onClose={() => setEditing(null)} />}
+      {isMe && managingPhotos && <PhotoManager onClose={() => setManagingPhotos(false)} />}
+    </div>
+  );
+}
+
+function EditButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={`Edit ${label}`} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground">
+      <Pencil className="h-3.5 w-3.5" /> Edit
+    </button>
+  );
+}
+
+function AddPrompt({ text, onClick }: { text: string; onClick: () => void }) {
+  return <button type="button" onClick={onClick} className="mt-2 text-sm text-muted-foreground underline-offset-4 hover:underline">{text}</button>;
+}
+
+function EditableSection({ title, icon: Icon, onEdit, empty, emptyText, isMe, children }: { title: string; icon?: typeof Trophy; onEdit?: () => void; empty: boolean; emptyText: string; isMe: boolean; children: React.ReactNode }) {
+  if (empty && !isMe) return null;
+  return (
+    <div className="mt-6">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="inline-flex items-center gap-2 font-display text-2xl tracking-wide">
+          {Icon && <Icon className="h-5 w-5 text-primary" />} {title}
+        </h2>
+        {isMe && onEdit && <EditButton label={title} onClick={onEdit} />}
+      </div>
+      <div className="mt-2">{empty && onEdit ? <AddPrompt text={emptyText} onClick={onEdit} /> : children}</div>
     </div>
   );
 }
@@ -300,24 +343,17 @@ function TeamUpRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Card({ icon: Icon, tint, title, body }: { icon: typeof Sparkles; tint: string; title: string; body: string }) {
+function Card({ icon: Icon, tint, title, body, isMe, onEdit, emptyText }: { icon: typeof Sparkles; tint: string; title: string; body: string | null; isMe: boolean; onEdit: () => void; emptyText: string }) {
+  if (!body && !isMe) return null;
   return (
     <div className="rounded-2xl border border-border bg-background p-5">
-      <p className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${tint}`}>
-        <Icon className="h-3.5 w-3.5" /> {title}
-      </p>
-      <p className="mt-2 font-display text-3xl tracking-wide">{body}</p>
-    </div>
-  );
-}
-
-function Section({ title, icon: Icon, children }: { title: string; icon: typeof Trophy; children: React.ReactNode }) {
-  return (
-    <div className="mt-8">
-      <h2 className="inline-flex items-center gap-2 font-display text-2xl tracking-wide">
-        <Icon className="h-5 w-5 text-primary" /> {title}
-      </h2>
-      <div className="mt-3">{children}</div>
+      <div className="flex items-center justify-between gap-2">
+        <p className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${tint}`}>
+          <Icon className="h-3.5 w-3.5" /> {title}
+        </p>
+        {isMe && <EditButton label={title} onClick={onEdit} />}
+      </div>
+      {body ? <p className="mt-2 font-display text-3xl tracking-wide">{body}</p> : <AddPrompt text={emptyText} onClick={onEdit} />}
     </div>
   );
 }

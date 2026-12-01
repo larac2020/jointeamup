@@ -113,7 +113,6 @@ const updateSchema = z.object({
   avatar_url: z.string().url().max(500).nullable().optional(),
   bio: z.string().trim().max(600).nullable().optional(),
   experience: z.string().trim().max(40).nullable().optional(),
-  looking_for: z.string().trim().max(280).nullable().optional(),
   photos: z.array(z.string().url().max(500)).max(4),
   show_in_directory: z.boolean(),
   open_formats: z.array(z.enum(OPEN_FORMATS)).max(5),
@@ -146,7 +145,6 @@ export const updateProfile = createServerFn({ method: "POST" })
         avatar_url: data.avatar_url ?? null,
         bio: data.bio ?? null,
         experience: data.experience ?? null,
-        looking_for: data.looking_for ?? null,
         photos: data.photos,
         show_in_directory: data.show_in_directory,
         open_formats: data.open_formats,
@@ -158,6 +156,27 @@ export const updateProfile = createServerFn({ method: "POST" })
         ...(data.onboarded !== undefined ? { onboarded: data.onboarded } : {}),
       })
       .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+const sectionSchema = updateSchema
+  .omit({ onboarded: true })
+  .extend({ sports: updateSchema.shape.sports.min(1) })
+  .partial()
+  .refine((d) => Object.keys(d).length > 0, "Nothing to save");
+
+/** Save only the fields of one profile section; same rules as the full Edit profile form. */
+export const updateProfileSection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => sectionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const patch: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data)) {
+      if (value === undefined) continue;
+      patch[key] = typeof value === "string" ? value || null : value;
+    }
+    const { error } = await context.supabase.from("profiles").update(patch as never).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
