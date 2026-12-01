@@ -4,6 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { LogIn, MessageSquare, Plus, Search, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
+
+export function MobileNavContent({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { user } = useAuth();
+  return <div className={showMobileNavigation(pathname, !!user) ? "mobile-nav-content" : undefined}>{children}</div>;
+}
 import { unreadMessageCount } from "@/lib/messages.functions";
 import { isSearchPage, showMobileNavigation } from "@/lib/mobile-navigation";
 
@@ -14,9 +20,9 @@ export function MobileNavigation() {
   const { data: unread = 0 } = useQuery({
     queryKey: ["unread-messages"],
     queryFn: () => unreadFn(),
-    enabled: !!user && showMobileNavigation(pathname),
+    enabled: !!user && showMobileNavigation(pathname, !!user),
   });
-  if (!showMobileNavigation(pathname)) return null;
+  if (!showMobileNavigation(pathname, !!user)) return null;
 
   const itemClass = "h-12 min-w-0 flex-col gap-1 px-1 text-[11px] font-bold [&_svg]:size-5";
   const activeClass = (active: boolean) => active ? "bg-accent text-foreground" : "text-muted-foreground";

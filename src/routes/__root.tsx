@@ -5,7 +5,6 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -14,8 +13,7 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "sonner";
 import { OnboardingGate } from "@/components/OnboardingGate";
-import { MobileNavigation } from "@/components/MobileNavigation";
-import { showMobileNavigation } from "@/lib/mobile-navigation";
+import { MobileNavContent, MobileNavigation } from "@/components/MobileNavigation";
 
 function NotFoundComponent() {
   return (
@@ -119,15 +117,13 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <OnboardingGate />
-        <div className={showMobileNavigation(pathname) ? "mobile-nav-content" : undefined}>
+        <MobileNavContent>
           <Outlet />
-        </div>
+        </MobileNavContent>
         <MobileNavigation />
         <Toaster richColors position="top-center" />
       </AuthProvider>

@@ -16,3 +16,8 @@ test("both search tabs activate Search", () => {
   assert.equal(isSearchPage("/athletes"), true);
   assert.equal(isSearchPage("/listings/new"), false);
 });
+test("home page shows mobile navigation only when signed in", () => {
+  assert.equal(showMobileNavigation("/", false), false);
+  assert.equal(showMobileNavigation("/", true), true);
+  assert.equal(showMobileNavigation("/feed", false), true);
+});
