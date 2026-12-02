@@ -14,3 +14,5 @@
 
 - Directory level filtering uses general experience independently of competition divisions; shared directory choices also define division wildcard matching and legacy strength normalization.
 - Share directory visibility mutations through use-directory-visibility, refreshing owner state and directory/public-profile caches so every toggle stays synchronized.
+- Message email alert rules live in the browser-safe message-alerts module (tested); sending runs server-side from sendMessage via message-alerts.server, which never throws so messaging can't break on email failures.
+- Email link base URL is the single APP_BASE_URL in site-config; change it there when the custom domain goes live.
