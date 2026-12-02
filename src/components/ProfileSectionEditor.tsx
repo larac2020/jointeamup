@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { ProfileLocationFields } from "@/components/ProfileLocationFields";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth, type Profile } from "@/lib/auth";
@@ -34,7 +35,7 @@ type Draft = Record<string, any>;
 
 function initialDraft(section: ProfileSection, p: Profile): Draft {
   switch (section) {
-    case "about": return { bio: p.bio ?? "" };
+    case "about": return { bio: p.bio ?? "", city: p.city ?? "", country_code: p.country_code ?? "", from_country_code: p.from_country_code ?? "" };
     case "competitions": return { sports: p.sports ?? [], experience: p.experience ?? "", divisions: p.divisions ?? [] };
     case "teamup": return { open_formats: p.open_formats ?? [], compete_category: p.compete_category ?? "", travel: p.travel ?? "", strengths: normalizeStrengths(p.strengths ?? []), available_for: p.available_for ?? "" };
     case "traits": return { superpower: p.superpower ?? "", kryptonite: p.kryptonite ?? "" };
@@ -110,9 +111,12 @@ export function SectionEditor({ section, onClose }: { section: ProfileSection; o
       </>}>
       <div className="space-y-5">
         {section === "about" && (
-          <Group label={`Bio (${draft.bio.length}/600)`}>
-            <textarea aria-label="Bio" value={draft.bio} onChange={(e) => set("bio")(e.target.value.slice(0, 600))} rows={5} placeholder="A couple sentences about you, your training, your goals…" className={inputCls} />
-          </Group>
+          <>
+            <Group label={`Bio (${draft.bio.length}/600)`}>
+              <textarea aria-label="Bio" value={draft.bio} onChange={(e) => set("bio")(e.target.value.slice(0, 600))} rows={5} placeholder="A couple sentences about you, your training, your goals…" className={inputCls} />
+            </Group>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2"><ProfileLocationFields city={draft.city} countryCode={draft.country_code} fromCountryCode={draft.from_country_code} onChange={patch => setDraft(d => ({ ...d, ...patch }))} /></div>
+          </>
         )}
         {section === "competitions" && <>
           <Group label="Competitions *"><Chips options={SPORTS} value={draft.sports} onChange={set("sports")} /></Group>

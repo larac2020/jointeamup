@@ -92,6 +92,13 @@
       "when": 1796221877438,
       "tag": "0012_message_email_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796244230108,
+      "tag": "0013_structured_profile_locations",
+      "breakpoints": true
     }
   ]
 }

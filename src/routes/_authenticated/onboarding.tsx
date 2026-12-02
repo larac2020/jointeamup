@@ -6,6 +6,8 @@ import { Check, MessageSquare, Bell, Mail, Sparkles, ShieldCheck, Zap } from "lu
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { safeLoginReturnPath } from "@/lib/auth-redirect";
+import { ProfileLocationFields } from "@/components/ProfileLocationFields";
+import { isCountryCode } from "@/lib/countries";
 import { DirectoryPrompt } from "@/components/DirectoryPrompt";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -18,7 +20,9 @@ const profileSchema = z.object({
   first_name: z.string().trim().min(1, "Required").max(60),
   nickname: z.string().trim().max(40).optional().or(z.literal("")),
   age: z.number().int().min(13).max(120).optional().or(z.nan()),
-  lives_in: z.string().trim().max(80).optional().or(z.literal("")),
+  city: z.string().trim().max(80),
+  country_code: z.string().refine(v => !v || isCountryCode(v)),
+  from_country_code: z.string().refine(v => !v || isCountryCode(v)),
   superpower: z.string().trim().max(60).optional().or(z.literal("")),
   kryptonite: z.string().trim().max(60).optional().or(z.literal("")),
   bio: z.string().trim().max(600).optional().or(z.literal("")),
@@ -49,7 +53,9 @@ function Onboarding() {
   const [firstName, setFirstName] = useState("");
   const [nickname, setNickname] = useState("");
   const [age, setAge] = useState<string>("");
-  const [livesIn, setLivesIn] = useState("");
+  const [city, setCity] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [fromCountryCode, setFromCountryCode] = useState("");
   const [sports, setSports] = useState<string[]>([]);
   const [superpower, setSuperpower] = useState("");
   const [kryptonite, setKryptonite] = useState("");
@@ -64,7 +70,9 @@ function Onboarding() {
       setFirstName(profile.first_name ?? "");
       setNickname(profile.nickname ?? "");
       setAge(profile.age ? String(profile.age) : "");
-      setLivesIn(profile.lives_in ?? "");
+      setCity(profile.city ?? "");
+      setCountryCode(profile.country_code ?? "");
+      setFromCountryCode(profile.from_country_code ?? "");
       setSports(profile.sports ?? []);
       setSuperpower(profile.superpower ?? "");
       setKryptonite(profile.kryptonite ?? "");
@@ -110,7 +118,7 @@ function Onboarding() {
       first_name: firstName,
       nickname,
       age: age ? Number(age) : NaN,
-      lives_in: livesIn,
+      city, country_code: countryCode, from_country_code: fromCountryCode,
       sports,
       superpower,
       kryptonite,
@@ -129,7 +137,9 @@ function Onboarding() {
       first_name: firstName.trim(),
       nickname: nickname.trim() || null,
       age: age ? Number(age) : null,
-      lives_in: livesIn.trim() || null,
+      city: city.trim() || null,
+      country_code: countryCode || null,
+      from_country_code: fromCountryCode || null,
       sports,
       superpower: superpower.trim() || null,
       kryptonite: kryptonite.trim() || null,
@@ -246,7 +256,11 @@ function Onboarding() {
               </div>
               <Field label="Nickname" value={nickname} onChange={setNickname} placeholder="Sledgehammer" />
               <Field label="Age" value={age} onChange={setAge} placeholder="28" type="number" />
-              <Field label="Lives in" value={livesIn} onChange={setLivesIn} placeholder="Berlin, DE" />
+              <ProfileLocationFields city={city} countryCode={countryCode} fromCountryCode={fromCountryCode} onChange={patch => {
+                if (patch.city !== undefined) setCity(patch.city);
+                if (patch.country_code !== undefined) setCountryCode(patch.country_code);
+                if (patch.from_country_code !== undefined) setFromCountryCode(patch.from_country_code);
+              }} />
               <Field label="Home gym" value={gym} onChange={setGym} placeholder="CrossFit Mitte" />
               <Field label="Superpower" value={superpower} onChange={setSuperpower} placeholder="Sled push" />
               <Field label="Kryptonite" value={kryptonite} onChange={setKryptonite} placeholder="Wall balls" />

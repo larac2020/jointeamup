@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { formatLocation } from "@/lib/countries";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createPublicSupabaseClient } from "@/lib/supabase-public.server";
 import type { AuthorBrief, ListingRow, ListingWithAuthor } from "@/lib/types";
@@ -27,7 +28,7 @@ const filterSchema = z.object({
   limit: z.number().min(1).max(100).optional(),
 }).default({});
 
-const AUTHOR_COLS = "id, first_name, nickname, avatar_url, lives_in, sports, age, experience, bio";
+const AUTHOR_COLS = "id, first_name, nickname, avatar_url, city, country_code, lives_in, sports, age, experience, bio";
 
 export const listListings = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => filterSchema.parse(input))
@@ -61,7 +62,7 @@ export const listListings = createServerFn({ method: "POST" })
         .from("profiles")
         .select(AUTHOR_COLS)
         .in("id", authorIds);
-      for (const p of profs ?? []) authors[p.id] = p as AuthorBrief;
+      for (const p of profs ?? []) authors[p.id] = { ...p, lives_in: formatLocation(p) } as AuthorBrief;
     }
 
     return (rows ?? []).map((r) => ({ ...(r as ListingRow), author: authors[r.author_id] ?? null }));
@@ -85,7 +86,7 @@ export const getListing = createServerFn({ method: "POST" })
       .select(AUTHOR_COLS)
       .eq("id", row.author_id)
       .maybeSingle();
-    return { ...(row as ListingRow), author: (author as AuthorBrief | null) ?? null };
+    return { ...(row as ListingRow), author: author ? { ...author, lives_in: formatLocation(author) } as AuthorBrief : null };
   });
 
 export const listListingsByAuthor = createServerFn({ method: "POST" })
@@ -228,7 +229,7 @@ export const getMyListing = createServerFn({ method: "POST" })
       .select(AUTHOR_COLS)
       .eq("id", row.author_id)
       .maybeSingle();
-    return { ...(row as ListingRow), author: (author as AuthorBrief | null) ?? null };
+    return { ...(row as ListingRow), author: author ? { ...author, lives_in: formatLocation(author) } as AuthorBrief : null };
   });
 
 /** Permanently delete one of your own expired or deactivated listings. Conversations keep working (their listing link is cleared). */

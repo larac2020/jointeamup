@@ -407,13 +407,16 @@ export type Database = {
           available_for: string | null
           avatar_url: string | null
           bio: string | null
+          city: string | null
           compete_category: string | null
           competitions: string[]
+          country_code: string | null
           created_at: string
           directory_prompted: boolean
           divisions: string[]
           experience: string | null
           first_name: string
+          from_country_code: string | null
           from_location: string | null
           gyms: string[]
           id: string
@@ -438,13 +441,16 @@ export type Database = {
           available_for?: string | null
           avatar_url?: string | null
           bio?: string | null
+          city?: string | null
           compete_category?: string | null
           competitions?: string[]
+          country_code?: string | null
           created_at?: string
           directory_prompted?: boolean
           divisions?: string[]
           experience?: string | null
           first_name: string
+          from_country_code?: string | null
           from_location?: string | null
           gyms?: string[]
           id: string
@@ -468,13 +474,16 @@ export type Database = {
           available_for?: string | null
           avatar_url?: string | null
           bio?: string | null
+          city?: string | null
           compete_category?: string | null
           competitions?: string[]
+          country_code?: string | null
           created_at?: string
           directory_prompted?: boolean
           divisions?: string[]
           experience?: string | null
           first_name?: string
+          from_country_code?: string | null
           from_location?: string | null
           gyms?: string[]
           id?: string

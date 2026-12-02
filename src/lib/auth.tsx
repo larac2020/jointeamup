@@ -22,7 +22,10 @@ export type Profile = {
   nickname: string | null;
   age: number | null;
   from_location: string | null;
+  from_country_code: string | null;
   lives_in: string | null;
+  city: string | null;
+  country_code: string | null;
   sports: string[];
   gyms: string[];
   competitions: string[];

@@ -9,6 +9,8 @@ export type AuthorBrief = {
   nickname: string | null;
   avatar_url: string | null;
   lives_in: string | null;
+  city: string | null;
+  country_code: string | null;
   sports: string[];
   age: number | null;
   experience: string | null;
@@ -42,6 +44,7 @@ export type ListingWithAuthor = ListingRow & { author: AuthorBrief | null };
 export type ProfilePublic = AuthorBrief & {
   age: number | null;
   from_location: string | null;
+  from_country_code: string | null;
   gyms: string[];
   competitions: string[];
   prs: { name: string; value: string }[];

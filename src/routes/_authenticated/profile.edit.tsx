@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { updateProfile } from "@/lib/profiles.functions";
+import { ProfileLocationFields } from "@/components/ProfileLocationFields";
 import { prPresets } from "@/lib/types";
 import { ALL_DIVISIONS, ANY_DIVISION, DIRECTORY_LEVELS, profileDivisionGroups, normalizeStrengths, AVAILABLE_FOR_MAX, COMPETE_CATEGORIES, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS } from "@/lib/athlete-directory";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
@@ -28,8 +29,9 @@ function EditProfile() {
   const [firstName, setFirstName] = useState("");
   const [nickname, setNickname] = useState("");
   const [age, setAge] = useState("");
-  const [fromLoc, setFromLoc] = useState("");
-  const [livesIn, setLivesIn] = useState("");
+  const [fromCountryCode, setFromCountryCode] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [city, setCity] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [superpower, setSuperpower] = useState("");
   const [kryptonite, setKryptonite] = useState("");
@@ -98,8 +100,9 @@ function EditProfile() {
     setFirstName(profile.first_name ?? "");
     setNickname(profile.nickname ?? "");
     setAge(profile.age ? String(profile.age) : "");
-    setFromLoc(profile.from_location ?? "");
-    setLivesIn(profile.lives_in ?? "");
+    setFromCountryCode(profile.from_country_code ?? "");
+    setCountryCode(profile.country_code ?? "");
+    setCity(profile.city ?? "");
     setAvatarUrl(profile.avatar_url ?? "");
     setSuperpower(profile.superpower ?? "");
     setKryptonite(profile.kryptonite ?? "");
@@ -126,8 +129,9 @@ function EditProfile() {
           first_name: firstName.trim(),
           nickname: nickname.trim() || null,
           age: age ? Number(age) : null,
-          from_location: fromLoc.trim() || null,
-          lives_in: livesIn.trim() || null,
+          from_country_code: fromCountryCode || null,
+          country_code: countryCode || null,
+          city: city.trim() || null,
           avatar_url: avatarUrl.trim() || null,
           superpower: superpower.trim() || null,
           kryptonite: kryptonite.trim() || null,
@@ -243,8 +247,11 @@ function EditProfile() {
             <Field label="First name *" value={firstName} onChange={setFirstName} />
             <Field label="Nickname" value={nickname} onChange={setNickname} placeholder="Sledgehammer" />
             <Field label="Age" value={age} onChange={setAge} type="number" />
-            <Field label="From" value={fromLoc} onChange={setFromLoc} placeholder="Paris, FR" />
-            <Field label="Lives in" value={livesIn} onChange={setLivesIn} placeholder="Berlin, DE" />
+            <ProfileLocationFields city={city} countryCode={countryCode} fromCountryCode={fromCountryCode} onChange={patch => {
+              if (patch.city !== undefined) setCity(patch.city);
+              if (patch.country_code !== undefined) setCountryCode(patch.country_code);
+              if (patch.from_country_code !== undefined) setFromCountryCode(patch.from_country_code);
+            }} />
             <Field label="Superpower" value={superpower} onChange={setSuperpower} placeholder="Sled push" />
             <Field label="Kryptonite" value={kryptonite} onChange={setKryptonite} placeholder="Wall balls" />
           </div>

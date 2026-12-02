@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { countryName, formatLocation, isCountryCode } from "@/lib/countries";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createPublicSupabaseClient } from "@/lib/supabase-public.server";
 import type { ProfilePublic } from "@/lib/types";
@@ -9,10 +10,11 @@ import { ALL_DIVISIONS, AVAILABLE_FOR_MAX, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIO
 // Owner-side edit flows fetch the full row through the authenticated Supabase client,
 // which sees all columns via RLS as the row owner.
 const COLS =
-  "id, first_name, nickname, avatar_url, lives_in, from_location, sports, age, gyms, competitions, prs, superpower, kryptonite, bio, experience, looking_for, photos, show_in_directory, open_formats, compete_category, divisions, travel, strengths, available_for";
+  "id, first_name, nickname, avatar_url, city, country_code, from_country_code, lives_in, from_location, sports, age, gyms, competitions, prs, superpower, kryptonite, bio, experience, looking_for, photos, show_in_directory, open_formats, compete_category, divisions, travel, strengths, available_for";
 
 // "Looking to team up" details are only public while the athlete is opted in.
-function publicShape(row: ProfilePublic): ProfilePublic {
+function publicShape(original: ProfilePublic): ProfilePublic {
+  const row = { ...original, lives_in: formatLocation(original), from_location: countryName(original.from_country_code) || original.from_location };
   if (row.show_in_directory) return { ...row, strengths: normalizeStrengths(row.strengths) };
   return { ...row, open_formats: [], compete_category: null, divisions: [], travel: null, strengths: [], available_for: null };
 }
@@ -51,7 +53,7 @@ export const listProfiles = createServerFn({ method: "POST" })
     if (data.sport) q = q.contains("sports", [data.sport]);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    return (rows ?? []) as unknown as ProfilePublic[];
+    return (rows ?? []).map(row => publicShape(row as unknown as ProfilePublic));
   });
 
 const directorySchema = z.object({
@@ -61,7 +63,8 @@ const directorySchema = z.object({
   category: z.enum(["Men", "Women"]).optional(),
   level: z.enum(DIRECTORY_LEVELS).optional(),
   division: z.string().max(40).optional(),
-  location: z.string().trim().max(80).optional(),
+  country_code: z.string().refine(isCountryCode).optional(),
+  city: z.string().trim().max(80).optional(),
   travel: z.enum(TRAVEL_OPTIONS).optional(),
   strengths: z.array(z.enum(STRENGTHS)).max(STRENGTHS.length).optional(),
 }).default({});
@@ -78,9 +81,9 @@ export const listDirectoryAthletes = createServerFn({ method: "POST" })
       .eq("onboarded", true).eq("show_in_directory", true)
       .order("updated_at", { ascending: false }).limit(100);
     const text = data.query ? safeText(data.query) : "";
-    if (text) q = q.or(`first_name.ilike.%${text}%,nickname.ilike.%${text}%,lives_in.ilike.%${text}%`);
-    const loc = data.location ? safeText(data.location) : "";
-    if (loc) q = q.ilike("lives_in", `%${loc}%`);
+    if (text) q = q.or(`first_name.ilike.%${text}%,nickname.ilike.%${text}%,city.ilike.%${text}%`);
+    if (data.country_code) q = q.eq("country_code", data.country_code);
+    if (data.city) q = q.eq("city", data.city);
     if (data.competition) q = q.contains("sports", [data.competition]);
     if (data.format) q = q.contains("open_formats", [data.format]);
     if (data.category) q = q.eq("compete_category", data.category);
@@ -93,7 +96,7 @@ export const listDirectoryAthletes = createServerFn({ method: "POST" })
     }
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    return (rows ?? []) as unknown as ProfilePublic[];
+    return (rows ?? []).map(row => publicShape(row as unknown as ProfilePublic));
   });
 
 const prSchema = z.object({ name: z.string().min(1).max(60), value: z.string().min(1).max(60) });
@@ -102,8 +105,9 @@ const updateSchema = z.object({
   first_name: z.string().trim().min(1).max(60),
   nickname: z.string().trim().max(40).nullable().optional(),
   age: z.number().int().min(13).max(120).nullable().optional(),
-  from_location: z.string().trim().max(80).nullable().optional(),
-  lives_in: z.string().trim().max(80).nullable().optional(),
+  city: z.string().trim().max(80).nullable().optional(),
+  country_code: z.string().refine(isCountryCode, "Choose a country").nullable().optional(),
+  from_country_code: z.string().refine(isCountryCode, "Choose a country").nullable().optional(),
   sports: z.array(z.string().min(1).max(40)).max(20),
   gyms: z.array(z.string().min(1).max(80)).max(20),
   competitions: z.array(z.string().min(1).max(120)).max(40),
@@ -134,8 +138,9 @@ export const updateProfile = createServerFn({ method: "POST" })
         first_name: data.first_name,
         nickname: data.nickname ?? null,
         age: data.age ?? null,
-        from_location: data.from_location ?? null,
-        lives_in: data.lives_in ?? null,
+        city: data.city ?? null,
+        country_code: data.country_code ?? null,
+        from_country_code: data.from_country_code ?? null,
         sports: data.sports,
         gyms: data.gyms,
         competitions: data.competitions,
@@ -201,4 +206,21 @@ export const setDirectoryVisibility = createServerFn({ method: "POST" })
       .update({ show_in_directory: data.visible, directory_prompted: true }).eq("id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** Location choices expose only already-public city/country data, never contact details. */
+export const listProfileLocations = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ directory: z.boolean() }).parse(input))
+  .handler(async ({ data }) => {
+    const supabase = createPublicSupabaseClient();
+    const locations: { city: string | null; country_code: string | null }[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      let query = supabase.from("profiles").select("city, country_code").eq("onboarded", true).order("id").range(offset, offset + 999);
+      if (data.directory) query = query.eq("show_in_directory", true);
+      const { data: rows, error } = await query;
+      if (error) throw new Error(error.message);
+      locations.push(...(rows ?? []));
+      if (!rows || rows.length < 1000) break;
+    }
+    return [...new Map(locations.map(p => [`${p.country_code}:${p.city}`, p])).values()];
   });

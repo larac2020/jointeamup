@@ -1,11 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getRequest } from "@tanstack/react-start/server";
+import { formatLocation } from "@/lib/countries";
+import { runBackground } from "@/lib/background-task";
 import type { AuthorBrief, ConversationListItem, MessageRow } from "@/lib/types";
 import { isExpired } from "@/lib/event-dates";
 
-const AUTHOR_COLS = "id, first_name, nickname, avatar_url, lives_in, sports";
+const AUTHOR_COLS = "id, first_name, nickname, avatar_url, city, country_code, lives_in, sports";
 
 export const listMyConversations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -24,12 +26,13 @@ export const listMyConversations = createServerFn({ method: "POST" })
     const otherIds = Array.from(
       new Set(convs.map((c) => (c.user_a === userId ? c.user_b : c.user_a))),
     );
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profs } = await supabaseAdmin
       .from("profiles")
       .select(AUTHOR_COLS)
       .in("id", otherIds);
     const profMap: Record<string, AuthorBrief> = {};
-    for (const p of profs ?? []) profMap[p.id] = p as AuthorBrief;
+    for (const p of profs ?? []) profMap[p.id] = { ...p, lives_in: formatLocation(p) } as AuthorBrief;
 
     const convIds = convs.map((c) => c.id);
     const { data: lastMsgs } = await supabase
@@ -53,7 +56,7 @@ export const listMyConversations = createServerFn({ method: "POST" })
       const otherId = c.user_a === userId ? c.user_b : c.user_a;
       const other =
         profMap[otherId] ??
-        ({ id: otherId, first_name: "Athlete", nickname: null, avatar_url: null, lives_in: null, sports: [], age: null, experience: null, bio: null } as AuthorBrief);
+        ({ id: otherId, first_name: "Athlete", nickname: null, avatar_url: null, lives_in: null, city: null, country_code: null, sports: [], age: null, experience: null, bio: null } as AuthorBrief);
       return {
         id: c.id,
         other,
@@ -108,9 +111,11 @@ export const sendMessage = createServerFn({ method: "POST" })
       }
       throw new Error(error.message);
     }
-    const { notifyNewMessage, touchMessagingActivity } = await import("@/lib/message-alerts.server");
-    await touchMessagingActivity(userId);
-    await notifyNewMessage({ conversationId: data.conversation_id, senderId: userId, recipientId: recipient, body: data.body });
+    const work = import("@/lib/message-alerts.server").then(async ({ notifyNewMessage, touchMessagingActivity }) => {
+      await touchMessagingActivity(userId);
+      await notifyNewMessage({ conversationId: data.conversation_id, senderId: userId, recipientId: recipient, body: data.body });
+    });
+    runBackground(work, getRequest() as Request & { waitUntil?: (work: Promise<unknown>) => void });
     return { ok: true };
   });
 

@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { getProfile } from "@/lib/profiles.functions";
 import { listListingsByAuthor } from "@/lib/listings.functions";
 import { fallbackAvatar } from "@/lib/types";
+import { formatLocation, countryName } from "@/lib/countries";
 import { categoryText } from "@/lib/athlete-directory";
 import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
 import { useMessageAthlete } from "@/hooks/use-message-athlete";
@@ -174,7 +175,7 @@ function Profile() {
                   {isMe && <div className="mt-2"><Button variant="outline" size="sm" role="switch" aria-checked={!!profile?.show_in_directory} disabled={visibility.isPending} className="h-auto whitespace-normal rounded-full text-xs" onClick={() => profile?.onboarded ? visibility.mutate(!profile.show_in_directory) : void navigate({ to: "/onboarding" })}>{profile?.show_in_directory ? "Visible in Find athletes" : "Hidden from Find athletes"}</Button></div>}
                   {a.nickname && <p className="mt-1 text-sm font-bold uppercase tracking-[0.2em] text-primary">"{a.nickname}"</p>}
                   <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5" /> From {a.from_location ?? "—"} · Lives in {a.lives_in ?? "—"}
+                    <MapPin className="h-3.5 w-3.5" /> Lives in {formatLocation(d) || "—"}{countryName(d.from_country_code) ? ` · From ${countryName(d.from_country_code)}` : ""}
                   </p>
                   {a.experience && (
                     <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cool/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cool">

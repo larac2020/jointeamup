@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { Search as SearchIcon, X } from "lucide-react";
+import { CountryPicker } from "@/components/ProfileLocationFields";
 import { Header } from "@/components/Header";
 import { SearchTabs } from "@/components/SearchTabs";
 import { AthleteCard } from "@/components/AthleteCard";
@@ -10,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { useMessageAthlete } from "@/hooks/use-message-athlete";
 import { Button } from "@/components/ui/button";
 import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
-import { getProfile, listDirectoryAthletes } from "@/lib/profiles.functions";
+import { getProfile, listDirectoryAthletes, listProfileLocations } from "@/lib/profiles.functions";
 import { COMPETE_CATEGORIES, DIRECTORY_LEVELS, pinOwnAthlete, DIRECTORY_COMPETITIONS, OPEN_FORMATS, STRENGTHS, TRAVEL_OPTIONS, athleteCount, divisionOptions } from "@/lib/athlete-directory";
 
 const searchSchema = z.object({
@@ -20,7 +21,8 @@ const searchSchema = z.object({
   category: fallback(z.string(), "").default(""),
   level: fallback(z.string(), "").default(""),
   division: fallback(z.string(), "").default(""),
-  location: fallback(z.string(), "").default(""),
+  country: fallback(z.string(), "").default(""),
+  city: fallback(z.string(), "").default(""),
   travel: fallback(z.string(), "").default(""),
   strengths: fallback(z.string().array(), []).default([]),
 });
@@ -46,6 +48,9 @@ function Athletes() {
     replace: true,
   });
 
+  const locations = useQuery({ queryKey: ["athletes", "location-options"], queryFn: () => listProfileLocations({ data: { directory: true } }) });
+  const countryCodes = [...new Set((locations.data ?? []).map(p => p.country_code).filter((c): c is string => !!c))];
+  const cities = [...new Set((locations.data ?? []).filter(p => !s.country || p.country_code === s.country).map(p => p.city).filter((c): c is string => !!c))].sort();
   const div = divisionOptions(s.competition);
   const filters = {
     query: s.q.trim().slice(0, 120) || undefined,
@@ -54,7 +59,8 @@ function Athletes() {
     category: pick(s.category, ["Men", "Women"] as const),
     level: pick(s.level, DIRECTORY_LEVELS),
     division: div.options.includes(s.division) ? s.division : undefined,
-    location: s.location.trim().slice(0, 80) || undefined,
+    country_code: s.country || undefined,
+    city: s.city || undefined,
     travel: pick(s.travel, TRAVEL_OPTIONS),
     strengths: s.strengths.filter((x): x is (typeof STRENGTHS)[number] => (STRENGTHS as readonly string[]).includes(x)),
   };
@@ -62,7 +68,7 @@ function Athletes() {
   const ownQ = useQuery({ queryKey: ["profiles", user?.id], queryFn: () => user ? getProfile({ data: { id: user.id } }) : null, enabled: !!user && !!profile?.onboarded && !!profile.show_in_directory });
   const own = profile?.onboarded && profile.show_in_directory && ownQ.data?.show_in_directory ? ownQ.data : null;
   const athletes = pinOwnAthlete((q.data ?? []).filter((a) => a.id !== user?.id), own);
-  const active = [s.q, s.competition, s.format, s.category, s.level, s.division, s.location, s.travel].filter(Boolean).length + s.strengths.length;
+  const active = [s.q, s.competition, s.format, s.category, s.level, s.division, s.country, s.city, s.travel].filter(Boolean).length + s.strengths.length;
 
   return (
     <div className="min-h-screen bg-background">
@@ -89,11 +95,8 @@ function Athletes() {
             <Select label="Category" value={s.category} onChange={(v) => set({ category: v })} options={COMPETE_CATEGORIES.map((c) => ({ ...c }))} />
             <Select label="Level" value={s.level} onChange={(v) => set({ level: v })} options={[...DIRECTORY_LEVELS]} />
             {div.options.length > 0 && <Select label="Division" value={div.options.includes(s.division) ? s.division : ""} onChange={(v) => set({ division: v })} options={div.options} />}
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">City / location</label>
-              <input aria-label="City / location" value={s.location} onChange={(e) => set({ location: e.target.value })} placeholder="London" maxLength={80}
-                className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 ring-ring/40" />
-            </div>
+            <CountryPicker value={s.country} onChange={country => set({ country, city: "" })} codes={countryCodes} emptyLabel="Any" />
+            <Select label="City" value={s.city} onChange={city => set({ city })} options={cities} />
             <Select label="Willing to travel" value={s.travel} onChange={(v) => set({ travel: v })} options={[...TRAVEL_OPTIONS]} />
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Strengths</p>
