@@ -19,5 +19,5 @@
 - [x] Add mobile bottom navigation with safe-area spacing; verify signed-in/out at 375x812 and desktop remains unchanged.
 
 - [x] Improve athlete levels/divisions, strengths, team notes and own-card visibility; tested signed-in/out with Lara, restored original fields and left visibility on.
-- [ ] Split profile city/country, migrate safely, update editors, displays, directory filters and export coverage.
-- [ ] Send message alerts in request-lifetime background work; test mobile flows and restore test changes.
+- [x] Split profile city/country, migrate safely, update editors, displays, directory filters and export coverage.
+- [x] Send message alerts in request-lifetime background work; test mobile flows and restore test changes.
