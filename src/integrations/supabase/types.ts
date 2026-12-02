@@ -22,6 +22,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           competition_type: string
           last_error?: string | null
@@ -46,6 +47,7 @@ export type Database = {
           name: string
           submitted_by: string
         }
+        ComputedFields: never
         Insert: {
           competition_type: string
           created_at?: string
@@ -79,6 +81,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           competition_type: string
@@ -122,6 +125,7 @@ export type Database = {
           user_a: string
           user_b: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -184,6 +188,7 @@ export type Database = {
           spots: number
           type: Database["public"]["Enums"]["listing_type"]
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           competition: string
@@ -194,7 +199,7 @@ export type Database = {
           description: string
           end_date?: string | null
           event_date: string
-          expires_on?: string | null
+          expires_on?: never
           format: Database["public"]["Enums"]["format_type"]
           gender?: Database["public"]["Enums"]["gender_cat"] | null
           id?: string
@@ -215,7 +220,7 @@ export type Database = {
           description?: string
           end_date?: string | null
           event_date?: string
-          expires_on?: string | null
+          expires_on?: never
           format?: Database["public"]["Enums"]["format_type"]
           gender?: Database["public"]["Enums"]["gender_cat"] | null
           id?: string
@@ -243,6 +248,40 @@ export type Database = {
           },
         ]
       }
+      message_email_alerts: {
+        Row: {
+          conversation_id: string
+          last_sent_at: string
+          recipient_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          last_sent_at?: string
+          recipient_id: string
+        }
+        Update: {
+          conversation_id?: string
+          last_sent_at?: string
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_email_alerts_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_email_alerts_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           body: string
@@ -253,6 +292,7 @@ export type Database = {
           recipient_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -295,6 +335,30 @@ export type Database = {
           },
         ]
       }
+      messaging_activity: {
+        Row: {
+          last_active_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_active_at?: string
+          user_id: string
+        }
+        Update: {
+          last_active_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messaging_activity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           body: string | null
@@ -306,6 +370,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -359,7 +424,7 @@ export type Database = {
           onboarded: boolean
           open_formats: string[]
           photos: string[]
-          prs: Json
+          prs: NonNullable<Json>
           show_in_directory: boolean
           sports: string[]
           strengths: string[]
@@ -367,6 +432,7 @@ export type Database = {
           travel: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           available_for?: string | null
@@ -389,7 +455,7 @@ export type Database = {
           onboarded?: boolean
           open_formats?: string[]
           photos?: string[]
-          prs?: Json
+          prs?: NonNullable<Json>
           show_in_directory?: boolean
           sports?: string[]
           strengths?: string[]
@@ -419,7 +485,7 @@ export type Database = {
           onboarded?: boolean
           open_formats?: string[]
           photos?: string[]
-          prs?: Json
+          prs?: NonNullable<Json>
           show_in_directory?: boolean
           sports?: string[]
           strengths?: string[]
@@ -443,6 +509,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contactable_by_athletes?: boolean
           contactable_consent_at?: string | null

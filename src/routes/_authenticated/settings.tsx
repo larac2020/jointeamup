@@ -19,7 +19,7 @@ function Settings() {
   const navigate = useNavigate();
   const runExport = useServerFn(exportMyData);
   const runDelete = useServerFn(deleteMyAccount);
-  const [notifMessages, setNotifMessages] = useState(false);
+  const [notifMessages, setNotifMessages] = useState(true);
   const [notifListings, setNotifListings] = useState(false);
   const [notifMarketing, setNotifMarketing] = useState(false);
 
@@ -93,7 +93,7 @@ function Settings() {
             <p className="text-xs font-bold uppercase tracking-[0.25em]">Privacy & consents</p>
           </div>
           <div className="mt-4 space-y-3">
-            <Toggle icon={Bell} title="Notify me about new messages" body="In-app notifications when someone replies." checked={notifMessages} onChange={setNotifMessages} />
+            <Toggle icon={Bell} title="Notify me about new messages" body="In-app and email alerts when someone messages you." checked={notifMessages} onChange={setNotifMessages} />
             <Toggle icon={Bell} title="Notify me about new listings" body="Heads-up when something matches your competition." checked={notifListings} onChange={setNotifListings} />
             <Toggle icon={Mail} title="Product news & tips" body="Occasional emails. Never sold." checked={notifMarketing} onChange={setNotifMarketing} />
           </div>

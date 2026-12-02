@@ -1,0 +1,63 @@
+import * as React from 'react'
+import { Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from '@react-email/components'
+import type { TemplateEntry } from './registry'
+
+interface Props {
+  senderName?: string
+  preview?: string
+  conversationUrl?: string
+  settingsUrl?: string
+}
+
+const NewMessageEmail = ({ senderName, preview, conversationUrl, settingsUrl }: Props) => {
+  const name = senderName || 'An athlete'
+  return (
+    <Html lang="en" dir="ltr">
+      <Head />
+      <Preview>{`${name} messaged you on TeamUp`}</Preview>
+      <Body style={main}>
+        <Container style={container}>
+          <Section style={header}>
+            <Text style={brand}>TEAMUP</Text>
+          </Section>
+          <Section style={content}>
+            <Heading style={h1}>{`${name} sent you a message`}</Heading>
+            {preview ? <Text style={quote}>{`“${preview}”`}</Text> : null}
+            <Button href={conversationUrl || 'https://jointeamup.lovable.app/messages'} style={button}>
+              Reply on TeamUp
+            </Button>
+          </Section>
+          <Hr style={hr} />
+          <Text style={footer}>
+            You're getting this because someone messaged you on TeamUp. Turn off message emails in{' '}
+            <Link href={settingsUrl || 'https://jointeamup.lovable.app/settings'} style={footerLink}>Settings</Link>.
+          </Text>
+        </Container>
+      </Body>
+    </Html>
+  )
+}
+
+export const template = {
+  component: NewMessageEmail,
+  subject: (d: Record<string, any>) => `${d['senderName'] || 'An athlete'} messaged you on TeamUp`,
+  displayName: 'New message alert',
+  previewData: {
+    senderName: 'Lara',
+    preview: 'Hey! Still looking for a teammate for Winter TurfGames?',
+    conversationUrl: 'https://jointeamup.lovable.app/messages',
+    settingsUrl: 'https://jointeamup.lovable.app/settings',
+  },
+} satisfies TemplateEntry
+
+const main = { backgroundColor: '#ffffff', fontFamily: 'Barlow, Arial, sans-serif', margin: 0, padding: '24px 0' }
+const container = { maxWidth: '520px', margin: '0 auto', borderRadius: '16px', overflow: 'hidden', border: '1px solid #e5e7eb' }
+const header = { backgroundColor: '#111827', padding: '18px 28px' }
+const brand = { color: '#b6f23a', fontSize: '24px', fontWeight: 800, letterSpacing: '3px', margin: 0 }
+const content = { padding: '28px' }
+const h1 = { fontSize: '22px', color: '#111827', margin: '0 0 16px' }
+const quote = { fontSize: '15px', color: '#374151', backgroundColor: '#f3f4f6', borderLeft: '4px solid #b6f23a', padding: '12px 16px', borderRadius: '8px', margin: '0 0 24px' }
+const button = { backgroundColor: '#b6f23a', color: '#111827', fontWeight: 700, fontSize: '15px', padding: '12px 22px', borderRadius: '12px', textDecoration: 'none' }
+const hr = { borderColor: '#e5e7eb', margin: 0 }
+const footer = { fontSize: '12px', color: '#6b7280', padding: '16px 28px', margin: 0 }
+const footerLink = { color: '#111827', textDecoration: 'underline' }

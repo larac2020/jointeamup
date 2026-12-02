@@ -61,6 +61,15 @@ function Messages() {
     });
   }, [activeId, msgQ.data?.length, user, markReadFn, qc]);
 
+  // Keep "active in Messages" fresh while the page is open and visible.
+  useEffect(() => {
+    if (!activeId || !user) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") markReadFn({ data: { conversation_id: activeId } });
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [activeId, user, markReadFn]);
+
   // Realtime: refresh on any new message for me
   useEffect(() => {
     if (!user) return;

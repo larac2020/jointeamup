@@ -11,6 +11,8 @@ export const listMyConversations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<ConversationListItem[]> => {
     const { supabase, userId } = context;
+    const { touchMessagingActivity } = await import("@/lib/message-alerts.server");
+    await touchMessagingActivity(userId);
     const { data: convs, error } = await supabase
       .from("conversations")
       .select("*")
@@ -106,6 +108,9 @@ export const sendMessage = createServerFn({ method: "POST" })
       }
       throw new Error(error.message);
     }
+    const { notifyNewMessage, touchMessagingActivity } = await import("@/lib/message-alerts.server");
+    await touchMessagingActivity(userId);
+    await notifyNewMessage({ conversationId: data.conversation_id, senderId: userId, recipientId: recipient, body: data.body });
     return { ok: true };
   });
 
@@ -114,6 +119,8 @@ export const markConversationRead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ conversation_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { touchMessagingActivity } = await import("@/lib/message-alerts.server");
+    await touchMessagingActivity(userId);
     await supabase
       .from("messages")
       .update({ read_at: new Date().toISOString() })

@@ -207,7 +207,7 @@ function Onboarding() {
                 checked={notifMessages}
                 onChange={setNotifMessages}
                 title="Notify me about new messages"
-                body="In-app notification badge when someone replies."
+                body="In-app and email alerts when someone messages you."
               />
               <Consent
                 icon={Sparkles}
