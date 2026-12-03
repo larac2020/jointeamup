@@ -19,3 +19,5 @@
 
 - Share ISO country choices, formatting and profile location controls; structured city/country fields are authoritative while legacy text stays unchanged to preserve migration originals.
 - Schedule message email work with the incoming request’s waitUntil when available; retain background failures in logs without delaying successful message responses.
+
+- Avatars: render LetterAvatar (SVG letter on #111/lime) whenever no uploaded photo exists; never copy auth-provider pictures into profiles (signup trigger stores no avatar), so only TeamUp uploads appear.
