@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { LogIn, MessageSquare, Plus, Search, User } from "lucide-react";
+import { LogIn, MessageSquare, Plus, Search } from "lucide-react";
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 
@@ -47,7 +48,7 @@ export function MobileNavigation() {
         </Button>
         <Button asChild variant="ghost" className={`${itemClass} ${activeClass(!!ownProfile || pathname === "/profile/edit")}`}>
           {user ? (
-            <Link {...(profile?.onboarded ? { to: "/profile/$id" as const, params: { id: user.id } } : { to: "/onboarding" as const })} aria-current={ownProfile ? "page" : undefined}><User />Profile</Link>
+            <Link {...(profile?.onboarded ? { to: "/profile/$id" as const, params: { id: user.id } } : { to: "/onboarding" as const })} aria-current={ownProfile ? "page" : undefined}><LetterAvatar src={profile?.avatar_url} name={profile?.first_name} className="rounded-full" />Profile</Link>
           ) : (
             <Link to="/login"><LogIn />Log in</Link>
           )}

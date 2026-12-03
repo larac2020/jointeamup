@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,7 +15,7 @@ import {
   sendMessage,
   markConversationRead,
 } from "@/lib/messages.functions";
-import { fallbackAvatar } from "@/lib/types";
+import { LetterAvatar } from "@/components/LetterAvatar";
 
 const searchSchema = z.object({ c: z.string().uuid().optional() });
 
@@ -42,7 +43,8 @@ function Messages() {
 
   const [activeId, setActiveId] = useState<string | null>(null);
   useEffect(() => {
-    if (search.c) setActiveId(search.c);
+    if (search.c && !convQ.data) return;
+    if (search.c && convQ.data?.some((c) => c.id === search.c)) setActiveId(search.c);
     else if (!activeId && convQ.data?.length) setActiveId(convQ.data[0].id);
   }, [search.c, convQ.data, activeId]);
 
@@ -121,12 +123,19 @@ function Messages() {
   }, [msgQ.data?.length, activeId]);
 
   const active = convQ.data?.find((c) => c.id === activeId) ?? null;
+  const missingConversation = !!search.c && !!convQ.data && !convQ.data.some((c) => c.id === search.c);
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-5xl px-4 py-8">
         <h1 className="font-display text-5xl tracking-wide">Messages</h1>
+        {missingConversation && (
+          <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-accent/50 px-4 py-3">
+            <p className="text-sm font-semibold">This conversation is no longer available</p>
+            <Button asChild size="sm" variant="outline" className="rounded-full"><Link to="/messages">See all messages</Link></Button>
+          </div>
+        )}
 
         {convQ.isLoading ? (
           <div className="mt-10 text-center text-sm text-muted-foreground">Loading conversations…</div>
@@ -148,7 +157,7 @@ function Messages() {
                     onClick={() => setActiveId(c.id)}
                     className={`flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition ${isActive ? "bg-background" : "hover:bg-background/60"}`}
                   >
-                    <img src={c.other.avatar_url ?? fallbackAvatar(c.other.id)} alt={c.other.first_name} className="h-11 w-11 rounded-full bg-muted" />
+                    <LetterAvatar src={c.other.avatar_url} name={c.other.first_name} className="h-11 w-11 shrink-0 rounded-full bg-muted" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="truncate font-semibold">{c.other.first_name}</p>
@@ -169,10 +178,10 @@ function Messages() {
             <section className="flex flex-col">
               {active && (
                 <header className="flex items-center gap-3 border-b border-border px-5 py-3">
-                  <img src={active.other.avatar_url ?? fallbackAvatar(active.other.id)} alt={active.other.first_name} className="h-10 w-10 rounded-full bg-muted" />
+                  <LetterAvatar src={active.other.avatar_url} name={active.other.first_name} className="h-10 w-10 shrink-0 rounded-full bg-muted" />
                   <div>
                     <p className="font-display text-xl tracking-wide">{active.other.first_name}</p>
-                    <p className="text-xs text-muted-foreground">{active.other.lives_in ?? "—"}{active.other.sports[0] ? ` · ${active.other.sports[0]}` : ""}</p>
+                    <p className="text-xs text-muted-foreground">{[active.other.lives_in, active.other.sports[0]].filter(Boolean).join(" · ")}</p>
                   </div>
                 </header>
               )}

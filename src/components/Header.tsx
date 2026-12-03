@@ -1,3 +1,4 @@
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -129,11 +130,7 @@ export function Header() {
                   aria-label="Account menu"
                   className="ml-1 grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-primary text-primary-foreground outline-none hover:opacity-90"
                 >
-                  {profileQ.data?.avatar_url ? (
-                    <img src={profileQ.data.avatar_url} alt={profileQ.data.first_name ?? "Profile"} className="h-full w-full object-cover" />
-                  ) : (
-                    <User className="h-5 w-5" />
-                  )}
+                  <LetterAvatar src={profileQ.data?.avatar_url} name={profileQ.data?.first_name} className="h-full w-full" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-40">
                   <DropdownMenuItem asChild>

@@ -1,3 +1,4 @@
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { competitionDateLabel, listingExpiry, isExpired as listingIsExpired } from "@/lib/event-dates";
 import { postedTime } from "@/lib/posted-time";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -9,7 +10,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { getListing, getMyListing, deactivateListing, reactivateListing } from "@/lib/listings.functions";
 import { startConversationFromListing } from "@/lib/messages.functions";
-import { listingTypeMeta, fallbackAvatar, categoryLabel } from "@/lib/types";
+import { listingTypeMeta, categoryLabel } from "@/lib/types";
 import { sportFields, spotsLabel } from "@/lib/listing-sports";
 import { useAuth } from "@/lib/auth";
 import type { ListingRow } from "@/lib/types";
@@ -168,7 +169,7 @@ function ListingDetail() {
               <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Posted by</p>
               <div className="mt-3 flex items-start gap-4">
                 <Link to="/profile/$id" params={{ id: author.id }} className="shrink-0">
-                  <img src={author.avatar_url ?? fallbackAvatar(author.id)} alt={author.first_name} className="h-16 w-16 rounded-xl bg-muted object-cover" />
+                  <LetterAvatar src={author.avatar_url} name={author.first_name} className="h-16 w-16 shrink-0 rounded-xl bg-muted" />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link to="/profile/$id" params={{ id: author.id }} className="group inline-flex items-baseline gap-2">

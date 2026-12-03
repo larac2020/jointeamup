@@ -1,8 +1,9 @@
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { competitionDateLabel, isExpired as listingIsExpired } from "@/lib/event-dates";
 import { postedTime } from "@/lib/posted-time";
 import { Link } from "@tanstack/react-router";
 import { Calendar, MapPin, Users } from "lucide-react";
-import { listingTypeMeta, fallbackAvatar, categoryLabel, type ListingWithAuthor } from "@/lib/types";
+import { listingTypeMeta, categoryLabel, type ListingWithAuthor } from "@/lib/types";
 
 export function ListingCard({ listing }: { listing: ListingWithAuthor }) {
   const author = listing.author;
@@ -38,7 +39,7 @@ export function ListingCard({ listing }: { listing: ListingWithAuthor }) {
       {author && (
         <div className="flex items-center justify-between border-t border-border/70 px-5 py-3">
           <div className="flex items-center gap-2">
-            <img src={author.avatar_url ?? fallbackAvatar(author.id)} alt={author.first_name} className="h-8 w-8 rounded-full bg-muted" />
+            <LetterAvatar src={author.avatar_url} name={author.first_name} className="h-8 w-8 shrink-0 rounded-full bg-muted" />
             <div className="leading-tight">
               <p className="text-sm font-semibold">{author.first_name}{author.nickname && <span className="text-muted-foreground"> · {author.nickname}</span>}</p>
               <p className="text-xs text-muted-foreground">{author.lives_in ?? "—"}</p>

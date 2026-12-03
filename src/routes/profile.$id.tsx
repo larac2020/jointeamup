@@ -9,7 +9,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { useAuth } from "@/lib/auth";
 import { getProfile } from "@/lib/profiles.functions";
 import { listListingsByAuthor } from "@/lib/listings.functions";
-import { fallbackAvatar } from "@/lib/types";
+import { LetterAvatar } from "@/components/LetterAvatar";
 import { formatLocation, countryName } from "@/lib/countries";
 import { categoryText } from "@/lib/athlete-directory";
 import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
@@ -83,7 +83,6 @@ function Profile() {
   const d = isMe && profile ? ({ ...a, ...profile } as typeof a) : a;
   const edit = (section: ProfileSection) => (isMe ? () => setEditing(section) : undefined);
   const teamUpFilled = d.open_formats.length > 0 || !!d.compete_category || !!d.travel || d.strengths.length > 0 || !!d.available_for;
-  const avatar = a.avatar_url ?? fallbackAvatar(a.id);
   const myListings = myListingsQ.data ?? [];
   const gallery = [d.avatar_url, ...(d.photos ?? [])].filter((u): u is string => !!u).slice(0, 5);
   const hasGallery = gallery.length > 0;
@@ -162,11 +161,7 @@ function Profile() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-start gap-4 md:gap-5">
                 {!hasGallery && !isMe && (
-                  <img
-                    src={avatar}
-                    alt={`${a.first_name} avatar`}
-                    className="mt-2 h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-background shadow-card md:h-28 md:w-28"
-                  />
+                  <LetterAvatar name={a.first_name} alt={`${a.first_name} avatar`} className="mt-2 h-24 w-24 shrink-0 rounded-full ring-4 ring-background shadow-card md:h-28 md:w-28" />
                 )}
                 <div>
                   <h1 className="font-display text-4xl leading-none tracking-wide md:text-5xl">
@@ -174,9 +169,9 @@ function Profile() {
                   </h1>
                   {isMe && <div className="mt-2"><Button variant="outline" size="sm" role="switch" aria-checked={!!profile?.show_in_directory} disabled={visibility.isPending} className="h-auto whitespace-normal rounded-full text-xs" onClick={() => profile?.onboarded ? visibility.mutate(!profile.show_in_directory) : void navigate({ to: "/onboarding" })}>{profile?.show_in_directory ? "Visible in Find athletes" : "Hidden from Find athletes"}</Button></div>}
                   {a.nickname && <p className="mt-1 text-sm font-bold uppercase tracking-[0.2em] text-primary">"{a.nickname}"</p>}
-                  <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5" /> Lives in {formatLocation(d) || "—"}{countryName(d.from_country_code) ? ` · From ${countryName(d.from_country_code)}` : ""}
-                  </p>
+                  {(formatLocation(d) || countryName(d.from_country_code)) && <p className="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5" /> {[formatLocation(d) ? `Lives in ${formatLocation(d)}` : "", countryName(d.from_country_code) ? `From ${countryName(d.from_country_code)}` : ""].filter(Boolean).join(" · ")}
+                  </p>}
                   {a.experience && (
                     <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cool/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cool">
                       <Zap className="h-3.5 w-3.5" /> {a.experience}

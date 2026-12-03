@@ -2,13 +2,16 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Check, MessageSquare, Bell, Mail, Sparkles, ShieldCheck, Zap } from "lucide-react";
+import { Check, MessageSquare, Bell, Mail, Sparkles, ShieldCheck, Zap, Camera, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { safeLoginReturnPath } from "@/lib/auth-redirect";
 import { ProfileLocationFields } from "@/components/ProfileLocationFields";
 import { isCountryCode } from "@/lib/countries";
 import { DirectoryPrompt } from "@/components/DirectoryPrompt";
+import { ImageCropperModal } from "@/components/ImageCropperModal";
+import { LetterAvatar } from "@/components/LetterAvatar";
+import { fileToDataUrl } from "@/lib/image-utils";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   validateSearch: z.object({ redirect: z.unknown().optional().transform(safeLoginReturnPath) }),
@@ -64,6 +67,8 @@ function Onboarding() {
   const [gym, setGym] = useState("");
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (profile) {
@@ -151,8 +156,36 @@ function Onboarding() {
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     await refresh();
+    setStep(2);
+  };
+
+  const afterPhoto = () => {
     toast.success("Welcome to TeamUp 🔥");
     if (profile?.directory_prompted) finish(); else setAskDirectory(true);
+  };
+
+  const onPhotoFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast.error("Please choose an image"); return; }
+    if (file.size > 15 * 1024 * 1024) { toast.error("Max 15MB"); return; }
+    setCropSrc(await fileToDataUrl(file));
+  };
+
+  const uploadPhoto = async (blob: Blob) => {
+    setUploading(true);
+    try {
+      const path = `${session.user.id}/avatar-${Date.now()}.jpg`;
+      const { error } = await supabase.storage.from("avatars").upload(path, blob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+      if (error) throw error;
+      const url = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      const { error: upErr } = await supabase.from("profiles").update({ avatar_url: url }).eq("id", session.user.id);
+      if (upErr) throw upErr;
+      await refresh();
+      setCropSrc(null);
+      toast.success("Photo added");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally { setUploading(false); }
   };
 
   if (askDirectory) return (
@@ -174,7 +207,9 @@ function Onboarding() {
         <div className="mb-6 flex items-center gap-2">
           <Pill active={step >= 0} done={step > 0} label="Consents" />
           <div className="h-px flex-1 bg-border" />
-          <Pill active={step >= 1} done={false} label="Profile" />
+          <Pill active={step >= 1} done={step > 1} label="Profile" />
+          <div className="h-px flex-1 bg-border" />
+          <Pill active={step >= 2} done={false} label="Photo" />
         </div>
 
         {step === 0 && (
@@ -337,6 +372,25 @@ function Onboarding() {
             </div>
           </div>
         )}
+        {step === 2 && (
+          <div className="rounded-3xl border border-border bg-card p-6 text-center shadow-card md:p-8">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-magenta">Last step</p>
+            <h1 className="mt-2 font-display text-4xl tracking-wide">Add a profile photo</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Athletes are more likely to reply when they can see who they're teaming up with.</p>
+            <LetterAvatar src={profile?.avatar_url} name={firstName || profile?.first_name} alt="Your profile photo" className="mx-auto mt-6 h-32 w-32 rounded-full" />
+            <label className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-warm px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-blaze hover:opacity-95">
+              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+              {profile?.avatar_url ? "Change photo" : "Upload photo"}
+              <input type="file" accept="image/*" className="sr-only" aria-label="Upload profile photo" onChange={(e) => { void onPhotoFile(e.target.files?.[0]); e.target.value = ""; }} />
+            </label>
+            {profile?.avatar_url ? (
+              <button onClick={afterPhoto} className="mt-3 w-full rounded-2xl border border-border bg-card px-5 py-3.5 text-sm font-bold uppercase tracking-wider">Continue</button>
+            ) : (
+              <button onClick={afterPhoto} className="mt-3 w-full rounded-2xl px-5 py-3 text-sm font-bold text-muted-foreground hover:text-foreground">Skip, I'll add one later</button>
+            )}
+          </div>
+        )}
+        {cropSrc && <ImageCropperModal imageSrc={cropSrc} aspect={1} title="Adjust your profile photo" maxSize={1024} onCancel={() => setCropSrc(null)} onConfirm={uploadPhoto} />}
       </div>
     </div>
   );
