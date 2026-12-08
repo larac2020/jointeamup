@@ -1,5 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
 import motion from "@/assets/videos/teamup_demo_motion_v5.mp4.asset.json";
+import profilePic from "@/assets/instagram/profile_picture.png.asset.json";
+import reelTeammate from "@/assets/instagram/reel_lost_teammate.mp4.asset.json";
+import reelPassOn from "@/assets/instagram/reel_pass_on_spot.mp4.asset.json";
+import reelFindTeam from "@/assets/instagram/reel_find_team.mp4.asset.json";
+import postIntro from "@/assets/instagram/post_introducing.png.asset.json";
+import postHow from "@/assets/instagram/post_how_it_works.png.asset.json";
+import postBuilt from "@/assets/instagram/post_built_by_athletes.png.asset.json";
+import storyTeammates from "@/assets/instagram/story_teammates_wanted.png.asset.json";
+import storyTicket from "@/assets/instagram/story_ticket_available.png.asset.json";
+
+type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string };
+const PACK: { group: string; items: PackItem[] }[] = [
+  { group: "Profile picture", items: [{ title: "Logo mark · 1080×1080", url: profilePic.url, file: "teamup_profile_picture.png", aspect: "aspect-square" }] },
+  { group: "Reels · 9:16", items: [
+    { title: "Lost your teammate before race day?", url: reelTeammate.url, file: "teamup_reel_lost_teammate.mp4", video: true, aspect: "aspect-[9/16]" },
+    { title: "Can't race anymore? Pass on your spot", url: reelPassOn.url, file: "teamup_reel_pass_on_spot.mp4", video: true, aspect: "aspect-[9/16]" },
+    { title: "Solo? Find a team at your level", url: reelFindTeam.url, file: "teamup_reel_find_team.mp4", video: true, aspect: "aspect-[9/16]" },
+  ] },
+  { group: "Feed posts · 4:5", items: [
+    { title: "Introducing TeamUp", url: postIntro.url, file: "teamup_post_introducing.png", aspect: "aspect-[4/5]" },
+    { title: "How it works in 3 steps", url: postHow.url, file: "teamup_post_how_it_works.png", aspect: "aspect-[4/5]" },
+    { title: "Built by athletes, for athletes", url: postBuilt.url, file: "teamup_post_built_by_athletes.png", aspect: "aspect-[4/5]" },
+  ] },
+  { group: "Story templates · 9:16", items: [
+    { title: "Teammates wanted", url: storyTeammates.url, file: "teamup_story_teammates_wanted.png", aspect: "aspect-[9/16]" },
+    { title: "Ticket available", url: storyTicket.url, file: "teamup_story_ticket_available.png", aspect: "aspect-[9/16]" },
+  ] },
+];
 
 export const Route = createFileRoute("/demo-4adcc124")({
   head: () => ({
@@ -28,6 +56,31 @@ function DemoPage() {
           <video src={motion.url} controls playsInline preload="metadata" className="aspect-[9/16] w-full rounded-2xl bg-black" />
           <figcaption className="mt-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">Built by athletes, for athletes</figcaption>
         </figure>
+
+        <section className="mt-12">
+          <h2 className="font-display text-4xl tracking-wide">Instagram pack</h2>
+          <p className="mt-1 text-sm text-muted-foreground">For @teamupsport. Tap Download to save each file.</p>
+          {PACK.map((g) => (
+            <div key={g.group} className="mt-6">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">{g.group}</h3>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                {g.items.map((it) => (
+                  <figure key={it.file} className="rounded-2xl border border-border bg-card p-2">
+                    {it.video ? (
+                      <video src={it.url} controls muted playsInline preload="metadata" className={`${it.aspect} w-full rounded-xl bg-black object-cover`} />
+                    ) : (
+                      <img src={it.url} alt={it.title} loading="lazy" className={`${it.aspect} w-full rounded-xl bg-black object-cover`} />
+                    )}
+                    <figcaption className="mt-2 text-xs font-semibold">{it.title}</figcaption>
+                    <a href={it.url} download={it.file} className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">
+                      Download {it.video ? "MP4" : "PNG"}
+                    </a>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
       </div>
     </div>
   );
