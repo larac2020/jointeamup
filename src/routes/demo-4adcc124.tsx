@@ -2,14 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import motion from "@/assets/videos/teamup_demo_motion_v5.mp4.asset.json";
 import profilePic from "@/assets/instagram/profile_picture.png.asset.json";
 import reelTeammate from "@/assets/instagram/reel_missing_teammate.mp4.asset.json";
-import reelPassOn from "@/assets/instagram/reel_pass_on_spot_v2.mp4.asset.json";
+import reelPassOn from "@/assets/instagram/reel_pass_on_spot_v3.mp4.asset.json";
 import reelSolo from "@/assets/instagram/reel_get_found_solo.mp4.asset.json";
 import reelFindAthlete from "@/assets/instagram/reel_find_athlete_team.mp4.asset.json";
-import postIntro from "@/assets/instagram/post_introducing.png.asset.json";
-import postHow from "@/assets/instagram/post_how_it_works.png.asset.json";
-import postBuilt from "@/assets/instagram/post_built_by_athletes.png.asset.json";
-import storyTeammates from "@/assets/instagram/story_teammates_wanted.png.asset.json";
-import storyTicket from "@/assets/instagram/story_ticket_available.png.asset.json";
+import postIntro from "@/assets/instagram/post_introducing_v3.png.asset.json";
+import postHow from "@/assets/instagram/post_how_it_works_v3.png.asset.json";
+import postBuilt from "@/assets/instagram/post_built_by_athletes_v3.png.asset.json";
+import storyTeammates from "@/assets/instagram/story_teammates_wanted_v3.png.asset.json";
+import storyTicket from "@/assets/instagram/story_ticket_available_v3.png.asset.json";
+import logoTU from "@/assets/instagram/logo_linked_tu.png.asset.json";
+import logoHigh from "@/assets/instagram/logo_high_five.png.asset.json";
+import logoTicket from "@/assets/instagram/logo_ticket_people.png.asset.json";
 
 type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string };
 const PACK: { group: string; items: PackItem[] }[] = [
@@ -28,6 +31,11 @@ const PACK: { group: string; items: PackItem[] }[] = [
   { group: "Story templates · 9:16", items: [
     { title: "Teammates wanted", url: storyTeammates.url, file: "teamup_story_teammates_wanted.png", aspect: "aspect-[9/16]" },
     { title: "Ticket available", url: storyTicket.url, file: "teamup_story_ticket_available.png", aspect: "aspect-[9/16]" },
+  ] },
+  { group: "Logo options · 1080×1080", items: [
+    { title: "Linked T + U", url: logoTU.url, file: "teamup_logo_linked_tu.png", aspect: "aspect-square" },
+    { title: "High five", url: logoHigh.url, file: "teamup_logo_high_five.png", aspect: "aspect-square" },
+    { title: "Ticket + people", url: logoTicket.url, file: "teamup_logo_ticket_people.png", aspect: "aspect-square" },
   ] },
 ];
 
