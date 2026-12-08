@@ -15,12 +15,12 @@ import logoWL from "@/assets/instagram/logo_final_white_lime.png.asset.json";
 import logoLime from "@/assets/instagram/logo_final_lime.png.asset.json";
 import logoTr from "@/assets/instagram/logo_final_transparent.png.asset.json";
 import logoSvg from "@/assets/instagram/logo_final.svg.asset.json";
-import c1 from "@/assets/instagram/carousel_01_v5.png.asset.json";
-import c2 from "@/assets/instagram/carousel_02_v5.png.asset.json";
-import c3 from "@/assets/instagram/carousel_03_v5.png.asset.json";
-import c4 from "@/assets/instagram/carousel_04_v5.png.asset.json";
-import c5 from "@/assets/instagram/carousel_05_v5.png.asset.json";
-import c6 from "@/assets/instagram/carousel_06_v5.png.asset.json";
+import c1 from "@/assets/instagram/carousel_01_v6.png.asset.json";
+import c2 from "@/assets/instagram/carousel_02_v6.png.asset.json";
+import c3 from "@/assets/instagram/carousel_03_v6.png.asset.json";
+import c4 from "@/assets/instagram/carousel_04_v6.png.asset.json";
+import c5 from "@/assets/instagram/carousel_05_v6.png.asset.json";
+import c6 from "@/assets/instagram/carousel_06_v6.png.asset.json";
 
 type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string; circle?: boolean; ext?: string };
 const PACK: { group: string; items: PackItem[] }[] = [
