@@ -27,4 +27,5 @@
 - [x] Remove Instagram handles from carousel, posts and stories and Link in bio from slide 6; all 11 replacements and downloads verified on desktop/mobile. Reels already contain no handle.
 
 - [x] Use exact final logo files without badges in app and static creatives; verified dark/light treatment and hidden-page images/downloads on desktop/mobile. Existing browser/app/email/share icons already match the approved mark without badges.
-- [ ] Correct logo files in four Reels and demo video, preserving other visuals.
+- [x] Correct logo files in Get found solo and Team missing an athlete Reels from their editable originals, preserving timing and content.
+- [ ] Correct Missing a teammate, Pass on your spot and demo video logos: blocked by missing editable originals; only finished MP4s remain, so an exact logo-only source revision is unavailable.

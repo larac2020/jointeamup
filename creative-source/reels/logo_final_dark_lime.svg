@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080"><g transform="translate(540 540) scale(1.0506) translate(-575.50 -477.00)"><g fill="none" stroke="#111111" stroke-width="92" stroke-linejoin="round">
+<path stroke-linecap="round" d="M370 350 H550 M460 350 V640"/>
+<path stroke-linecap="butt" d="M460 640 A125 125 0 0 0 710 640 V452"/></g>
+<g fill="none" stroke="#b6f23a" stroke-width="92" stroke-linejoin="round">
+<path stroke-linecap="butt" d="M710 428 V190"/>
+<path stroke-linecap="round" d="M638 262 L710 190 L782 262"/></g></g></svg>
