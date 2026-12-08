@@ -29,3 +29,5 @@
 - [x] Use exact final logo files without badges in app and static creatives; verified dark/light treatment and hidden-page images/downloads on desktop/mobile. Existing browser/app/email/share icons already match the approved mark without badges.
 - [x] Correct logo files in Get found solo and Team missing an athlete Reels from their editable originals, preserving timing and content.
 - [ ] Correct Missing a teammate, Pass on your spot and demo video logos: blocked by missing editable originals; only finished MP4s remain, so an exact logo-only source revision is unavailable.
+
+- [x] Apply final six-slide Instagram carousel copy, render from source, inspect every slide and grid crop, and verify all six hidden-page previews/downloads; website unchanged.
