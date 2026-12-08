@@ -2,7 +2,7 @@ const iconPaths={search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"
 const icon=name=>`<svg class="ico" viewBox="0 0 24 24">${iconPaths[name]}</svg>`;
 const logo=()=>`<span class="mark"><svg viewBox="300 140 550 680" aria-label="TeamUp TU-arrow"><g fill="none" stroke="var(--white)" stroke-width="92" stroke-linejoin="round"><path stroke-linecap="round" d="M370 350 H550 M460 350 V640"/><path stroke-linecap="butt" d="M460 640 A125 125 0 0 0 710 640 V452"/></g><g fill="none" stroke="var(--lime)" stroke-width="92" stroke-linejoin="round"><path stroke-linecap="butt" d="M710 428 V190"/><path stroke-linecap="round" d="M638 262 L710 190 L782 262"/></g></svg></span>`;
 const lockup=()=>`<div class="brand-lockup">${logo()}<span>TEAMUP</span></div>`;
-const header=()=>`<header>${lockup()}<span class="handle">@team.up.sport</span></header>`;
+const header=()=>`<header>${lockup()}</header>`;
 const avatar=letter=>`<div class="avatar">${letter}</div>`;
 const phone=(body,active,initial)=>`<div class="phone-frame"><div class="phone"><header>${lockup()}${avatar(initial)}</header><div class="phone-body">${body}</div><nav class="nav">${[['search','Search'],['plus','Post'],['messages','Messages'],['profile','Profile']].map(([id,label])=>`<div class="nav-item ${id==='plus'?'post':''} ${id===active?'on':''}">${icon(id)}${label}</div>`).join('')}</nav></div></div>`;
 const tile=(key,value)=>`<div class="tile"><div class="eyebrow">${key}</div><div class="value">${value}</div></div>`;

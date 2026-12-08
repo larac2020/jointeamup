@@ -19,8 +19,8 @@ async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True)
         page=await browser.new_page(viewport={'width':1080,'height':1350},device_scale_factor=1)
-        items=[('carousel_'+str(i).zfill(2)+'_v8',ROOT/'creative-source/carousel/index.html',f'?slide={i}',1350) for i in range(1,7)]
-        items += [(name+'_v6',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]
+        items=[('carousel_'+str(i).zfill(2)+'_v9',ROOT/'creative-source/carousel/index.html',f'?slide={i}',1350) for i in range(1,7)]
+        items += [(name+'_v7',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]
         for name,template,query,height in items:
             await page.set_viewport_size({'width':1080,'height':height})
             await page.goto(template.as_uri()+query)

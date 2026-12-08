@@ -23,3 +23,5 @@
 - [x] Send message alerts in request-lifetime background work; test mobile flows and restore test changes.
 - [x] Rebuild six-slide pinned carousel from editable HTML/CSS, verify every slide and grid crop, and replace hidden-page assets; desktop/mobile downloads checked.
 - [x] Check all four Reels, posts and stories for the incorrect Instagram handle; rebuild the three affected posts and two stories with the correct handle.
+
+- [x] Remove Instagram handles from carousel, posts and stories and Link in bio from slide 6; all 11 replacements and downloads verified on desktop/mobile. Reels already contain no handle.
