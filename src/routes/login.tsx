@@ -1,6 +1,7 @@
+import { TeamUpLogoTile } from "@/components/TeamUpLogo";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Mail, Lock, Zap, Loader2 } from "lucide-react";
+import { ArrowLeft, Mail, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,9 +104,7 @@ function Login() {
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
           <div className="flex items-center gap-2 lg:hidden">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary">
-              <Zap className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
-            </span>
+            <TeamUpLogoTile />
             <span className="font-display text-2xl tracking-wide">TeamUp</span>
           </div>
 

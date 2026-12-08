@@ -1,8 +1,9 @@
+import { TeamUpLogoTile } from "@/components/TeamUpLogo";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Check, MessageSquare, Bell, Mail, Sparkles, ShieldCheck, Zap, Camera, Loader2 } from "lucide-react";
+import { Check, MessageSquare, Bell, Mail, Sparkles, ShieldCheck, Camera, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { safeLoginReturnPath } from "@/lib/auth-redirect";
@@ -198,9 +199,7 @@ function Onboarding() {
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-2xl px-4 py-10">
         <div className="mb-6 flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-warm shadow-blaze">
-            <Zap className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
-          </span>
+          <TeamUpLogoTile />
           <span className="font-display text-2xl tracking-wide">TeamUp</span>
         </div>
 

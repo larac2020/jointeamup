@@ -1,9 +1,10 @@
+import { TeamUpLogoTile } from "@/components/TeamUpLogo";
 import { LetterAvatar } from "@/components/LetterAvatar";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Bell, LogOut, MessageSquare, Plus, User, Zap } from "lucide-react";
+import { Bell, LogOut, MessageSquare, Plus, User } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,9 +68,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link to="/" className="group flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary">
-            <Zap className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
-          </span>
+          <TeamUpLogoTile />
           <span className="font-display text-2xl tracking-wide">TeamUp</span>
         </Link>
 

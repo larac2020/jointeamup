@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from '@react-email/components'
+import { Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
 
 interface Props {
@@ -33,7 +33,8 @@ const NewMessageEmail = ({ senderName, preview, conversationUrl, settingsUrl }: 
       <Body style={main}>
         <Container style={container}>
           <Section style={header} className="tu-header">
-            <Text style={brand} className="tu-brand">TEAMUP</Text>
+            <Img src="https://teamupsport.com/email-logo.png" width="36" height="36" alt="" style={{ display: "inline-block", verticalAlign: "middle", marginRight: "10px", borderRadius: "8px" }} />
+            <Text style={{ ...brand, display: "inline-block", verticalAlign: "middle", margin: 0 }} className="tu-brand">TEAMUP</Text>
           </Section>
           <Section style={content}>
             <Heading style={h1}>{`${name} sent you a message`}</Heading>

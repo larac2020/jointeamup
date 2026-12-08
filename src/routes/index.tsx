@@ -1,5 +1,6 @@
+import { TeamUpLogoTile } from "@/components/TeamUpLogo";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Ticket, Users, Search, HandHeart, Zap, Sparkles } from "lucide-react";
+import { ArrowRight, Ticket, Users, Search, HandHeart, Sparkles } from "lucide-react";
 
 
 export const Route = createFileRoute("/")({
@@ -39,9 +40,7 @@ function Landing() {
       <header className="absolute inset-x-0 top-0 z-20">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2 text-white">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-blaze">
-              <Zap className="h-5 w-5" strokeWidth={2.5} />
-            </span>
+            <TeamUpLogoTile />
             <span className="font-display text-2xl tracking-wide">TeamUp</span>
           </div>
           <div className="flex items-center gap-2">
