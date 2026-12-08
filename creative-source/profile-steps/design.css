@@ -1,0 +1,42 @@
+.profile-step{background:var(--dark)}
+.step-copy{position:absolute;left:75px;right:75px;top:230px}
+.step-title{display:flex;align-items:center;gap:24px;height:128px}
+.step-number{font-family:Bebas,sans-serif;font-size:136px;line-height:1;color:var(--lime);width:72px;flex-shrink:0}
+.step-title h1{font-size:58px;line-height:1.1;white-space:nowrap}
+.step-copy p{font-size:34px;line-height:44px;font-weight:700;margin-top:22px;max-width:900px}
+.profile-step .phone-frame{left:188px;top:485px;width:704px;height:760px}
+.profile-step .phone{border-radius:22px;box-shadow:none}
+.profile-step .phone-body{top:115px;bottom:112px}
+.profile-step .phone-title{font-size:58px;line-height:62px;margin-bottom:18px}
+.profile-step .nav{gap:14px;padding:15px 24px}
+.profile-step .nav-item{width:196px}
+.profile-step .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.field-label{display:block;font-size:19px;font-weight:700;margin-bottom:7px}
+.field-value{height:60px;border:2px solid var(--line);border-radius:8px;background:var(--white);display:flex;align-items:center;padding:0 16px;font-size:25px;font-weight:600}
+.form-wide{grid-column:1/-1}
+.profile-step .chips{display:flex;gap:10px;margin-top:8px}
+.profile-step .chip{padding:10px 18px;border-radius:8px;background:var(--lime);font-size:22px;font-weight:700}
+.upload-box{height:116px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;gap:16px;background:var(--white);font-size:24px;font-weight:700;margin-top:14px}
+.upload-box .ico{width:34px;height:34px}
+.app-action{height:60px;background:var(--lime);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-top:24px}
+.profile-step .visibility{margin:0 0 22px;border-radius:8px;padding:18px}
+.profile-step .visibility p{max-width:600px}
+.profile-step .directory-title{margin-top:12px}
+.profile-step .count{font-size:20px}
+.profile-step .athlete{height:170px;border-radius:8px;gap:14px;padding:0 18px}
+.profile-step .athlete h2{font-size:48px}
+.profile-step .athlete p{white-space:normal;font-size:22px;line-height:26px}
+.profile-step .athlete .square{width:82px;height:100px;border-radius:8px}
+.profile-step .message-btn{padding:0 16px;font-size:18px;border-radius:8px}
+.profile-step .tag{font-size:18px;border-radius:5px}
+.search-field{display:flex;align-items:center;gap:14px;height:60px;padding:0 18px;background:var(--white);border:2px solid var(--line);border-radius:8px;font-size:24px;margin:20px 0}
+.search-field .ico{width:24px;height:24px}
+.filter-tabs{display:flex;gap:8px;margin:16px 0}
+.filter-tabs span{font-size:17px;font-weight:700;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--white)}
+.filter-tabs span:first-child{background:var(--lime)}
+.competition-result{background:var(--white);border:2px solid var(--line);border-radius:8px;padding:16px 20px;margin-top:12px}
+.competition-result h2{color:var(--ink);font-size:42px;line-height:44px;margin:7px 0 6px}
+.competition-result p{font-size:20px;line-height:25px;color:var(--ink)}
+.competition-result .result-footer{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:20px;font-weight:600}
+.competition-result .avatar{width:34px;height:34px;font-size:18px}
+.competition-result .badge{font-size:16px;border-radius:6px}

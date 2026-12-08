@@ -8,6 +8,7 @@ async def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--out', default='/tmp/teamup-creatives')
     parser.add_argument('--carousel-only', action='store_true')
+    parser.add_argument('--profile-steps-only', action='store_true')
     parser.add_argument('--asset-origin', default='http://localhost:8080')
     args=parser.parse_args(); output=Path(args.out); output.mkdir(parents=True,exist_ok=True)
     rules=[]
@@ -26,12 +27,14 @@ async def main():
         browser=await p.chromium.launch(headless=True)
         page=await browser.new_page(viewport={'width':1080,'height':1350},device_scale_factor=1)
         items=[('carousel_'+str(i).zfill(2)+'_v11',ROOT/'creative-source/carousel/index.html',f'?slide={i}',1350) for i in range(1,7)]
-        if not args.carousel_only: items += [(name+'_v8',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]
+        if args.profile_steps_only:
+            items=[(f'profile_steps_carousel_{i+1:02d}_v8',ROOT/'creative-source/profile-steps/index.html',f'?step={i}',1350) for i in range(1,4)]
+        elif not args.carousel_only: items += [(name+'_v8',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]
         for name,template,query,height in items:
             await page.set_viewport_size({'width':1080,'height':height})
             await page.goto(template.as_uri()+query)
             await page.add_style_tag(content='\n'.join(rules)); await page.evaluate('document.fonts.ready')
-            errors=await page.evaluate('''() => [...document.querySelectorAll('.heading h1,.hook h1,.hook h2,.closing h1,.handle')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)''')
+            errors=await page.evaluate('''() => [...document.querySelectorAll('.heading h1,.hook h1,.hook h2,.closing h1,.handle,.step-title,.step-title h1')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)''')
             if errors: raise RuntimeError(f'{name}: overflow {errors}')
             await page.screenshot(path=str(output/(name+'.png')))
             print(name, '1080x'+str(height))
