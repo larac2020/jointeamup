@@ -38,14 +38,14 @@ const NewMessageEmail = ({ senderName, preview, conversationUrl, settingsUrl }: 
           <Section style={content}>
             <Heading style={h1}>{`${name} sent you a message`}</Heading>
             {preview ? <Text style={quote}>{`“${preview}”`}</Text> : null}
-            <Button href={conversationUrl || 'https://jointeamup.lovable.app/messages'} style={button} className="tu-button">
+            <Button href={conversationUrl || 'https://teamupsport.com/messages'} style={button} className="tu-button">
               Reply on TeamUp
             </Button>
           </Section>
           <Hr style={hr} />
           <Text style={footer}>
             You're getting this because someone messaged you on TeamUp. Turn off message emails in{' '}
-            <Link href={settingsUrl || 'https://jointeamup.lovable.app/settings'} style={footerLink}>Settings</Link>.
+            <Link href={settingsUrl || 'https://teamupsport.com/settings'} style={footerLink}>Settings</Link>.
           </Text>
         </Container>
       </Body>
@@ -60,8 +60,8 @@ export const template = {
   previewData: {
     senderName: 'Lara',
     preview: 'Hey! Still looking for a teammate for Winter TurfGames?',
-    conversationUrl: 'https://jointeamup.lovable.app/messages',
-    settingsUrl: 'https://jointeamup.lovable.app/settings',
+    conversationUrl: 'https://teamupsport.com/messages',
+    settingsUrl: 'https://teamupsport.com/settings',
   },
 } satisfies TemplateEntry
 

@@ -1,2 +1,2 @@
-/** Public base URL used in links inside emails. Change here when teamupsport.com goes live. */
-export const APP_BASE_URL = "https://jointeamup.lovable.app";
+/** Public base URL used in links inside emails. Custom domain teamupsport.com; the old lovable.app address still works. */
+export const APP_BASE_URL = "https://teamupsport.com";

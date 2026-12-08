@@ -15,7 +15,7 @@ import { sportFields, spotsLabel } from "@/lib/listing-sports";
 import { useAuth } from "@/lib/auth";
 import type { ListingRow } from "@/lib/types";
 
-const listingPublicUrl = (id: string) => `https://jointeamup.lovable.app/listings/${id}`;
+const listingPublicUrl = (id: string) => `https://teamupsport.com/listings/${id}`;
 const listingShareText = (listing: ListingRow) => {
   const date = new Date(`${listingExpiry(listing)}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "numeric", month: "short", timeZone: "UTC",

@@ -16,7 +16,7 @@ import { useDirectoryVisibility } from "@/hooks/use-directory-visibility";
 import { useMessageAthlete } from "@/hooks/use-message-athlete";
 import { PhotoManager, SectionEditor, type ProfileSection } from "@/components/ProfileSectionEditor";
 
-const profilePublicUrl = (id: string) => `https://jointeamup.lovable.app/profile/${id}`;
+const profilePublicUrl = (id: string) => `https://teamupsport.com/profile/${id}`;
 
 const profileQO = (id: string) =>
   queryOptions({
