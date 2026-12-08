@@ -40,3 +40,9 @@
 .competition-result .result-footer{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:20px;font-weight:600}
 .competition-result .avatar{width:34px;height:34px;font-size:18px}
 .competition-result .badge{font-size:16px;border-radius:6px}
+.teammate-step .field-value{font-size:23px}
+.teammate-step .chat{margin-top:24px}
+.teammate-step .bubble{font-size:25px;line-height:34px;border-radius:8px}
+.teammate-step .thread-top p{font-size:22px}
+.teammate-step .composer{border-radius:8px}
+.teammate-step .athlete{height:145px;margin-bottom:12px}

@@ -8,5 +8,15 @@ const steps=[
   {headline:'MAKE YOUR PROFILE VISIBLE',copy:'Athletes will find you and message you if you’re a match.',body:directory,active:'search'},
   {headline:'LOOK FOR OPEN SPOTS',copy:'Search for competitions and message other athletes.',body:competitions,active:'search'}
 ];
-const current=steps[step-1];
-if(current) document.querySelector('#root').innerHTML=`<main class="canvas profile-step">${header()}<section class="step-copy"><div class="step-title"><span class="step-number">${step}</span><h1>${current.headline}</h1></div><p>${current.copy}</p></section>${phone(current.body,current.active,'A')}</main>`;
+const teammateMode=new URLSearchParams(location.search).get('series')==='teammates';
+const listingForm=`<div class="phone-title">POST A LISTING</div><span class="field-label">Listing type</span><div class="field-value">Find teammates for my team</div><div class="form-grid"><div class="form-wide">${field('Competition','Turf Games London')}</div>${field('Your competition date','Sat 6 Feb')}${field('City','London')}${field('Team','Mixed')}${field('Division','Intermediate')}${field('Teammates needed','1')}${field('Other info','One short in our team of 6.')}</div><div class="app-action">Post listing</div>`;
+const teammateDirectory=`<div class="phone-title">FIND ATHLETES</div><div class="tabs"><span>COMPETITIONS</span><span class="selected">ATHLETES</span></div><div class="search-field">${icon('search')}London</div><div class="form-grid">${field('Competition','Turf Games')}${field('Level','Intermediate')}</div><div class="count">2 ATHLETES</div>${athlete('J','JORDAN',['TURF GAMES'],'London · Intermediate',true)}${athlete('E','EMMA',['TURF GAMES'],'London · Intermediate')}`;
+const bubble=(name,text,mine=false)=>`<div class="chat ${mine?'me':''}"><div class="chat-label">${name}</div><div class="bubble">${text}</div></div>`;
+const teammateChat=`<div class="thread-top">${avatar('J')}<div><strong>Jordan</strong><p>Turf Games London · Sat 6 Feb</p></div></div>${bubble('SAM','Hi Jordan! Our Mixed Intermediate team needs one more for Turf Games London. Are you free on 6 Feb?',true)}${bubble('JORDAN','Yes! I’m free and compete Intermediate. I’d love to join your team.')}${bubble('SAM','Great match! Want to train together this week?',true)}<div class="composer">Write a message...</div>`;
+const teammateSteps=[
+  {headline:'POST YOUR LISTING',copy:'Find teammates for my team',body:listingForm,active:'plus'},
+  {headline:'SEARCH FOR ATHLETES',copy:'Find athletes who fit your team.',body:teammateDirectory,active:'search'},
+  {headline:'MESSAGE YOUR MATCH',copy:'Chat in the app and get ready for comp day.',body:teammateChat,active:'messages'}
+];
+const current=(teammateMode?teammateSteps:steps)[step-1];
+if(current) document.querySelector('#root').innerHTML=`<main class="canvas profile-step ${teammateMode?'teammate-step':''}">${header()}<section class="step-copy"><div class="step-title"><span class="step-number">${step}</span><h1>${current.headline}</h1></div><p>${current.copy}</p></section>${phone(current.body,current.active,teammateMode?'S':'A')}</main>`;
