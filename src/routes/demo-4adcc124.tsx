@@ -10,9 +10,10 @@ import postHow from "@/assets/instagram/post_how_it_works_v3.png.asset.json";
 import postBuilt from "@/assets/instagram/post_built_by_athletes_v3.png.asset.json";
 import storyTeammates from "@/assets/instagram/story_teammates_wanted_v3.png.asset.json";
 import storyTicket from "@/assets/instagram/story_ticket_available_v3.png.asset.json";
-import logoA from "@/assets/instagram/logo_tu_arrow_a.png.asset.json";
-import logoB from "@/assets/instagram/logo_tu_arrow_b.png.asset.json";
-import logoC from "@/assets/instagram/logo_tu_arrow_c.png.asset.json";
+import logoWL from "@/assets/instagram/logo_final_white_lime.png.asset.json";
+import logoLime from "@/assets/instagram/logo_final_lime.png.asset.json";
+import logoTr from "@/assets/instagram/logo_final_transparent.png.asset.json";
+import logoSvg from "@/assets/instagram/logo_final.svg.asset.json";
 import c1 from "@/assets/instagram/carousel_01.png.asset.json";
 import c2 from "@/assets/instagram/carousel_02.png.asset.json";
 import c3 from "@/assets/instagram/carousel_03.png.asset.json";
@@ -20,7 +21,7 @@ import c4 from "@/assets/instagram/carousel_04.png.asset.json";
 import c5 from "@/assets/instagram/carousel_05.png.asset.json";
 import c6 from "@/assets/instagram/carousel_06.png.asset.json";
 
-type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string; circle?: boolean };
+type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string; circle?: boolean; ext?: string };
 const PACK: { group: string; items: PackItem[] }[] = [
   { group: "Profile picture", items: [{ title: "Logo mark · 1080×1080", url: profilePic.url, file: "teamup_profile_picture.png", aspect: "aspect-square" }] },
   { group: "Reels · 9:16", items: [
@@ -40,10 +41,11 @@ const PACK: { group: string; items: PackItem[] }[] = [
     { title: "Teammates wanted", url: storyTeammates.url, file: "teamup_story_teammates_wanted.png", aspect: "aspect-[9/16]" },
     { title: "Ticket available", url: storyTicket.url, file: "teamup_story_ticket_available.png", aspect: "aspect-[9/16]" },
   ] },
-  { group: "Logo options · 1080×1080", items: [
-    { title: "TU arrow · clean stroke", url: logoA.url, file: "teamup_logo_tu_arrow_a.png", aspect: "aspect-square", circle: true },
-    { title: "TU arrow · heavy geometric", url: logoB.url, file: "teamup_logo_tu_arrow_b.png", aspect: "aspect-square", circle: true },
-    { title: "TU arrow · lime accent", url: logoC.url, file: "teamup_logo_tu_arrow_c.png", aspect: "aspect-square", circle: true },
+  { group: "Logo options · final", items: [
+    { title: "White + lime · 1080×1080 (profile picture)", url: logoWL.url, file: "logo_final_white_lime.png", aspect: "aspect-square", circle: true },
+    { title: "All lime · 1080×1080", url: logoLime.url, file: "logo_final_lime.png", aspect: "aspect-square", circle: true },
+    { title: "Transparent · 1024×1024", url: logoTr.url, file: "logo_final_transparent.png", aspect: "aspect-square", circle: true },
+    { title: "Vector · SVG", url: logoSvg.url, file: "logo_final.svg", aspect: "aspect-square", circle: true, ext: "SVG" },
   ] },
 ];
 
@@ -90,11 +92,11 @@ function DemoPage() {
                       <img src={it.url} alt={it.title} loading="lazy" className={`${it.aspect} w-full rounded-xl bg-black object-cover`} />
                     )}
                     <figcaption className="mt-2 flex items-center gap-2 text-xs font-semibold">
-                      {it.circle && <img src={it.url} alt="" className="h-10 w-10 shrink-0 rounded-full" />}
+                      {it.circle && <img src={it.url} alt="" className="h-10 w-10 shrink-0 rounded-full bg-[#111]" />}
                       <span>{it.title}</span>
                     </figcaption>
                     <a href={it.url} download={it.file} className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">
-                      Download {it.video ? "MP4" : "PNG"}
+                      Download {it.ext ?? (it.video ? "MP4" : "PNG")}
                     </a>
                   </figure>
                 ))}
