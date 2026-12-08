@@ -40,7 +40,7 @@ function Landing() {
       <header className="absolute inset-x-0 top-0 z-20">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2 text-white">
-            <TeamUpLogoTile />
+            <TeamUpLogoTile variant="white-lime" />
             <span className="font-display text-2xl tracking-wide">TeamUp</span>
           </div>
           <div className="flex items-center gap-2">

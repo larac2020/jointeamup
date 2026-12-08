@@ -21,5 +21,5 @@
 - Schedule message email work with the incoming request’s waitUntil when available; retain background failures in logs without delaying successful message responses.
 
 - Avatars: render LetterAvatar (SVG letter on #111/lime) whenever no uploaded photo exists; never copy auth-provider pictures into profiles (signup trigger stores no avatar), so only TeamUp uploads appear.
-- Brand mark: use TeamUpLogo/TeamUpLogoTile (inline SVG of the final TU-arrow logo) everywhere; static icons, share and email images live in public/ and are derived from the same mark.
+- Brand mark: TeamUpLogo/TeamUpLogoTile render approved final asset files without redrawing or badges; the creative renderer embeds the same files, using the geometry-identical dark-TU/lime-arrow version on light backgrounds to avoid inconsistent marks.
 - Render the pinned carousel and Instagram static creatives from the editable HTML/CSS sources in creative-source with the shared carousel renderer; keep output outside the repo and upload fresh asset pointers so revisions never paint over PNGs.

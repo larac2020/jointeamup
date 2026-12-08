@@ -25,3 +25,6 @@
 - [x] Check all four Reels, posts and stories for the incorrect Instagram handle; rebuild the three affected posts and two stories with the correct handle.
 
 - [x] Remove Instagram handles from carousel, posts and stories and Link in bio from slide 6; all 11 replacements and downloads verified on desktop/mobile. Reels already contain no handle.
+
+- [x] Use exact final logo files without badges in app and static creatives; verified dark/light treatment and hidden-page images/downloads on desktop/mobile. Existing browser/app/email/share icons already match the approved mark without badges.
+- [ ] Correct logo files in four Reels and demo video, preserving other visuals.

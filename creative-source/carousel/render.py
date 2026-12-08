@@ -16,11 +16,16 @@ async def main():
         weight=next((w for name,w in [('ExtraBold',800),('SemiBold',600),('Bold',700),('Medium',500)] if name in asset['original_filename']),400)
         data=base64.b64encode(response.content).decode()
         rules.append(f'@font-face{{font-family:{family};font-weight:{weight};src:url(data:font/ttf;base64,{data})}}')
+    for label, filename in [('white','logo_final.svg.asset.json'),('dark','logo_final_dark_lime.svg.asset.json')]:
+        asset=json.loads((ROOT/'src/assets/instagram'/filename).read_text())
+        response=requests.get(args.asset_origin+asset['url']); response.raise_for_status()
+        data=base64.b64encode(response.content).decode()
+        rules.append(f':root{{--logo-{label}:url("data:image/svg+xml;base64,{data}")}}')
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True)
         page=await browser.new_page(viewport={'width':1080,'height':1350},device_scale_factor=1)
-        items=[('carousel_'+str(i).zfill(2)+'_v9',ROOT/'creative-source/carousel/index.html',f'?slide={i}',1350) for i in range(1,7)]
-        items += [(name+'_v7',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]
+        items=[('carousel_'+str(i).zfill(2)+'_v10',ROOT/'creative-source/carousel/index.html',f'?slide={i}',1350) for i in range(1,7)]
+        items += [(name+'_v8',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]
         for name,template,query,height in items:
             await page.set_viewport_size({'width':1080,'height':height})
             await page.goto(template.as_uri()+query)

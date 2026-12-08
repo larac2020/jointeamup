@@ -1,6 +1,6 @@
 const iconPaths={search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',messages:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',profile:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'};
 const icon=name=>`<svg class="ico" viewBox="0 0 24 24">${iconPaths[name]}</svg>`;
-const logo=()=>`<span class="mark"><svg viewBox="300 140 550 680" aria-label="TeamUp TU-arrow"><g fill="none" stroke="var(--white)" stroke-width="92" stroke-linejoin="round"><path stroke-linecap="round" d="M370 350 H550 M460 350 V640"/><path stroke-linecap="butt" d="M460 640 A125 125 0 0 0 710 640 V452"/></g><g fill="none" stroke="var(--lime)" stroke-width="92" stroke-linejoin="round"><path stroke-linecap="butt" d="M710 428 V190"/><path stroke-linecap="round" d="M638 262 L710 190 L782 262"/></g></svg></span>`;
+const logo=()=>`<span class="mark" role="img" aria-label="TeamUp final logo"></span>`;
 const lockup=()=>`<div class="brand-lockup">${logo()}<span>TEAMUP</span></div>`;
 const header=()=>`<header>${lockup()}</header>`;
 const avatar=letter=>`<div class="avatar">${letter}</div>`;
