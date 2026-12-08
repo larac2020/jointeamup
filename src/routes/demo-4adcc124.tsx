@@ -10,6 +10,7 @@ import postHow from "@/assets/instagram/post_how_it_works_v3.png.asset.json";
 import postBuilt from "@/assets/instagram/post_built_by_athletes_v3.png.asset.json";
 import storyTeammates from "@/assets/instagram/story_teammates_wanted_v3.png.asset.json";
 import storyTicket from "@/assets/instagram/story_ticket_available_v3.png.asset.json";
+import logoIG from "@/assets/instagram/logo_instagram_profile.png.asset.json";
 import logoWL from "@/assets/instagram/logo_final_white_lime.png.asset.json";
 import logoLime from "@/assets/instagram/logo_final_lime.png.asset.json";
 import logoTr from "@/assets/instagram/logo_final_transparent.png.asset.json";
@@ -42,6 +43,7 @@ const PACK: { group: string; items: PackItem[] }[] = [
     { title: "Ticket available", url: storyTicket.url, file: "teamup_story_ticket_available.png", aspect: "aspect-[9/16]" },
   ] },
   { group: "Logo options · final", items: [
+    { title: "Instagram profile picture · 1080×1080", url: logoIG.url, file: "logo_instagram_profile.png", aspect: "aspect-square", circle: true },
     { title: "White + lime · 1080×1080 (profile picture)", url: logoWL.url, file: "logo_final_white_lime.png", aspect: "aspect-square", circle: true },
     { title: "All lime · 1080×1080", url: logoLime.url, file: "logo_final_lime.png", aspect: "aspect-square", circle: true },
     { title: "Transparent · 1024×1024", url: logoTr.url, file: "logo_final_transparent.png", aspect: "aspect-square", circle: true },
