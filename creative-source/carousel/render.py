@@ -29,7 +29,7 @@ async def main():
         page=await browser.new_page(viewport={'width':1080,'height':1350},device_scale_factor=1)
         items=[('carousel_'+str(i).zfill(2)+'_v11',ROOT/'creative-source/carousel/index.html',f'?slide={i}',1350) for i in range(1,7)]
         if args.teammate_steps_only:
-            items=[(f'teammate_steps_{i:02d}_v1',ROOT/'creative-source/profile-steps/index.html',f'?series=teammates&step={i}',1350) for i in range(1,4)]
+            items=[(f'teammate_carousel_{i+1:02d}_v2',ROOT/'creative-source/profile-steps/index.html',f'?series=teammates&step={i}',1350) for i in range(5)]
         elif args.profile_steps_only:
             items=[(f'profile_steps_carousel_{i+1:02d}_v8',ROOT/'creative-source/profile-steps/index.html',f'?step={i}',1350) for i in range(1,4)]
         elif not args.carousel_only: items += [(name+'_v8',ROOT/'creative-source/instagram/index.html','?creative='+name,1920 if name.startswith('story') else 1350) for name in ['post_introducing','post_how_it_works','post_built_by_athletes','story_teammates_wanted','story_ticket_available']]

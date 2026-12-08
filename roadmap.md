@@ -33,3 +33,4 @@
 - [x] Apply final six-slide Instagram carousel copy, render from source, inspect every slide and grid crop, and verify all six hidden-page previews/downloads; website unchanged.
 - [x] Rebuild the three profile-step tiles with headlines beside their numbers and matching profile, visibility/directory and competition-search app examples; inspect and replace Files collection members.
 - [x] Create matching teammate tiles for posting a listing, finding athletes and messaging a match; visually inspect and save as a separate collection.
+- [x] Complete the teammate carousel with the approved opening copy and matching closing tile; inspect and update its five-tile collection.
