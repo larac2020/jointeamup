@@ -46,9 +46,10 @@
 .teammate-step .thread-top p{font-size:22px}
 .teammate-step .composer{border-radius:8px}
 .teammate-step .athlete{height:145px;margin-bottom:12px}
-.teammate-opening{position:absolute;top:350px;left:75px;right:75px;text-align:center}
-.teammate-opening h1{font-family:Barlow,sans-serif;font-weight:700;font-size:64px;line-height:76px;margin-bottom:40px}
-.teammate-opening p{font-family:Barlow,sans-serif;font-weight:700;font-size:56px;line-height:68px;margin-top:50px}
+.teammate-opening{position:absolute;top:425px;left:55px;right:55px;text-align:center}
+.teammate-opening h1{font-family:Barlow,sans-serif;font-weight:700;font-size:28px;line-height:40px;white-space:nowrap}
+.teammate-opening p{font-family:Bebas,sans-serif;font-weight:400;font-size:116px;line-height:126px;margin-top:190px}
+.teammate-opening p span{color:var(--lime)}
 .continue-arrow{width:140px;height:100px;color:var(--lime);margin-top:50px}
 .teammate-closing{position:absolute;top:390px;left:75px;right:75px;text-align:center}
 .teammate-closing h1{font-size:168px;line-height:170px}
