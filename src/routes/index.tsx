@@ -4,7 +4,7 @@ import { ArrowRight, Ticket, Users, Search, HandHeart, Sparkles } from "lucide-r
 
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "TeamUp \u2014 Find Teammates and Pass On Race Spots" }, { name: "description", content: "Connect with athletes for HYROX, Turf Games, DEKA and more. Find teammates or pass on a competition spot." }, { property: "og:title", content: "TeamUp \u2014 Find Teammates and Pass On Race Spots" }, { property: "og:description", content: "Connect with athletes for HYROX, Turf Games, DEKA and more. Find teammates or pass on a competition spot." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "index, follow" }] }),
+  head: () => ({ meta: [{ title: "TeamUp: Team up for comp day" }, { name: "description", content: "Pass on your spot, find teammates, or get found by a team. The free community app for fitness competitions." }, { property: "og:title", content: "TeamUp: Team up for comp day" }, { property: "og:description", content: "Pass on your spot, find teammates, or get found by a team. The free community app for fitness competitions." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "index, follow" }] }),
   component: Landing,
 });
 
@@ -63,12 +63,11 @@ function Landing() {
             <Sparkles className="h-3.5 w-3.5" /> Built by athletes, for athletes
           </span>
           <h1 className="mt-6 font-display text-6xl leading-[0.9] tracking-wide text-white md:text-8xl">
-            Don't waste<br />
-            <span className="text-blaze">a race day.</span>
+            Team up<br />
+            <span className="text-blaze">for comp day.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg font-medium text-white/85">
-            Can’t make your competition anymore? Need a last-minute teammate who fits your team vibe?<br />
-            TeamUp helps you connect with athletes to pass on race spots and find or replace teammates in competitions, like HYROX, TurfGames, DEKA, and more.
+            Pass on your spot, find teammates, or get found by a team. Free, for any fitness competition.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
