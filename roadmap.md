@@ -21,3 +21,5 @@
 - [x] Improve athlete levels/divisions, strengths, team notes and own-card visibility; tested signed-in/out with Lara, restored original fields and left visibility on.
 - [x] Split profile city/country, migrate safely, update editors, displays, directory filters and export coverage.
 - [x] Send message alerts in request-lifetime background work; test mobile flows and restore test changes.
+- [x] Rebuild six-slide pinned carousel from editable HTML/CSS, verify every slide and grid crop, and replace hidden-page assets; desktop/mobile downloads checked.
+- [x] Check all four Reels, posts and stories for the incorrect Instagram handle; rebuild the three affected posts and two stories with the correct handle.

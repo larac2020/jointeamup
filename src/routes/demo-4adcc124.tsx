@@ -5,22 +5,22 @@ import reelTeammate from "@/assets/instagram/reel_missing_teammate_v5.mp4.asset.
 import reelPassOn from "@/assets/instagram/reel_pass_on_spot_v5.mp4.asset.json";
 import reelSolo from "@/assets/instagram/reel_get_found_solo_v5.mp4.asset.json";
 import reelFindAthlete from "@/assets/instagram/reel_find_athlete_team_v5.mp4.asset.json";
-import postIntro from "@/assets/instagram/post_introducing_v5.png.asset.json";
-import postHow from "@/assets/instagram/post_how_it_works_v5.png.asset.json";
-import postBuilt from "@/assets/instagram/post_built_by_athletes_v5.png.asset.json";
-import storyTeammates from "@/assets/instagram/story_teammates_wanted_v5.png.asset.json";
-import storyTicket from "@/assets/instagram/story_ticket_available_v5.png.asset.json";
+import postIntro from "@/assets/instagram/post_introducing_v6.png.asset.json";
+import postHow from "@/assets/instagram/post_how_it_works_v6.png.asset.json";
+import postBuilt from "@/assets/instagram/post_built_by_athletes_v6.png.asset.json";
+import storyTeammates from "@/assets/instagram/story_teammates_wanted_v6.png.asset.json";
+import storyTicket from "@/assets/instagram/story_ticket_available_v6.png.asset.json";
 import logoIG from "@/assets/instagram/logo_instagram_profile.png.asset.json";
 import logoWL from "@/assets/instagram/logo_final_white_lime.png.asset.json";
 import logoLime from "@/assets/instagram/logo_final_lime.png.asset.json";
 import logoTr from "@/assets/instagram/logo_final_transparent.png.asset.json";
 import logoSvg from "@/assets/instagram/logo_final.svg.asset.json";
-import c1 from "@/assets/instagram/carousel_01_v7.png.asset.json";
-import c2 from "@/assets/instagram/carousel_02_v7.png.asset.json";
-import c3 from "@/assets/instagram/carousel_03_v7.png.asset.json";
-import c4 from "@/assets/instagram/carousel_04_v7.png.asset.json";
-import c5 from "@/assets/instagram/carousel_05_v7.png.asset.json";
-import c6 from "@/assets/instagram/carousel_06_v7.png.asset.json";
+import c1 from "@/assets/instagram/carousel_01_v8.png.asset.json";
+import c2 from "@/assets/instagram/carousel_02_v8.png.asset.json";
+import c3 from "@/assets/instagram/carousel_03_v8.png.asset.json";
+import c4 from "@/assets/instagram/carousel_04_v8.png.asset.json";
+import c5 from "@/assets/instagram/carousel_05_v8.png.asset.json";
+import c6 from "@/assets/instagram/carousel_06_v8.png.asset.json";
 
 type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string; circle?: boolean; ext?: string };
 const PACK: { group: string; items: PackItem[] }[] = [
@@ -81,7 +81,7 @@ function DemoPage() {
 
         <section className="mt-12">
           <h2 className="font-display text-4xl tracking-wide">Instagram pack</h2>
-          <p className="mt-1 text-sm text-muted-foreground">For @teamupsport. Tap Download to save each file.</p>
+          <p className="mt-1 text-sm text-muted-foreground">For @team.up.sport. Tap Download to save each file.</p>
           {PACK.map((g) => (
             <div key={g.group} className="mt-6">
               <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">{g.group}</h3>
