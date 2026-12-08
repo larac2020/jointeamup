@@ -3,18 +3,24 @@ import motion from "@/assets/videos/teamup_demo_motion_v5.mp4.asset.json";
 import profilePic from "@/assets/instagram/profile_picture.png.asset.json";
 import reelTeammate from "@/assets/instagram/reel_missing_teammate.mp4.asset.json";
 import reelPassOn from "@/assets/instagram/reel_pass_on_spot_v3.mp4.asset.json";
-import reelSolo from "@/assets/instagram/reel_get_found_solo_v3.mp4.asset.json";
-import reelFindAthlete from "@/assets/instagram/reel_find_athlete_team.mp4.asset.json";
+import reelSolo from "@/assets/instagram/reel_get_found_solo_v4.mp4.asset.json";
+import reelFindAthlete from "@/assets/instagram/reel_find_athlete_team_v4.mp4.asset.json";
 import postIntro from "@/assets/instagram/post_introducing_v3.png.asset.json";
 import postHow from "@/assets/instagram/post_how_it_works_v3.png.asset.json";
 import postBuilt from "@/assets/instagram/post_built_by_athletes_v3.png.asset.json";
 import storyTeammates from "@/assets/instagram/story_teammates_wanted_v3.png.asset.json";
 import storyTicket from "@/assets/instagram/story_ticket_available_v3.png.asset.json";
-import logoTU from "@/assets/instagram/logo_linked_tu.png.asset.json";
-import logoHigh from "@/assets/instagram/logo_high_five.png.asset.json";
-import logoTicket from "@/assets/instagram/logo_ticket_people.png.asset.json";
+import logoA from "@/assets/instagram/logo_tu_arrow_a.png.asset.json";
+import logoB from "@/assets/instagram/logo_tu_arrow_b.png.asset.json";
+import logoC from "@/assets/instagram/logo_tu_arrow_c.png.asset.json";
+import c1 from "@/assets/instagram/carousel_01.png.asset.json";
+import c2 from "@/assets/instagram/carousel_02.png.asset.json";
+import c3 from "@/assets/instagram/carousel_03.png.asset.json";
+import c4 from "@/assets/instagram/carousel_04.png.asset.json";
+import c5 from "@/assets/instagram/carousel_05.png.asset.json";
+import c6 from "@/assets/instagram/carousel_06.png.asset.json";
 
-type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string };
+type PackItem = { title: string; url: string; file: string; video?: boolean; aspect: string; circle?: boolean };
 const PACK: { group: string; items: PackItem[] }[] = [
   { group: "Profile picture", items: [{ title: "Logo mark · 1080×1080", url: profilePic.url, file: "teamup_profile_picture.png", aspect: "aspect-square" }] },
   { group: "Reels · 9:16", items: [
@@ -23,6 +29,8 @@ const PACK: { group: string; items: PackItem[] }[] = [
     { title: "Ready to compete but no ticket?", url: reelSolo.url, file: "teamup_reel_get_found_solo.mp4", video: true, aspect: "aspect-[9/16]" },
     { title: "Team missing an athlete?", url: reelFindAthlete.url, file: "teamup_reel_find_athlete_team.mp4", video: true, aspect: "aspect-[9/16]" },
   ] },
+  { group: "Pinned carousel · 6 slides · 4:5", items: [c1, c2, c3, c4, c5, c6].map((c, i) => (
+    { title: `Slide ${i + 1} of 6`, url: c.url, file: `teamup_carousel_0${i + 1}.png`, aspect: "aspect-[4/5]" })) },
   { group: "Feed posts · 4:5", items: [
     { title: "Introducing TeamUp", url: postIntro.url, file: "teamup_post_introducing.png", aspect: "aspect-[4/5]" },
     { title: "How it works in 3 steps", url: postHow.url, file: "teamup_post_how_it_works.png", aspect: "aspect-[4/5]" },
@@ -33,9 +41,9 @@ const PACK: { group: string; items: PackItem[] }[] = [
     { title: "Ticket available", url: storyTicket.url, file: "teamup_story_ticket_available.png", aspect: "aspect-[9/16]" },
   ] },
   { group: "Logo options · 1080×1080", items: [
-    { title: "Linked T + U", url: logoTU.url, file: "teamup_logo_linked_tu.png", aspect: "aspect-square" },
-    { title: "High five", url: logoHigh.url, file: "teamup_logo_high_five.png", aspect: "aspect-square" },
-    { title: "Ticket + people", url: logoTicket.url, file: "teamup_logo_ticket_people.png", aspect: "aspect-square" },
+    { title: "TU arrow · clean stroke", url: logoA.url, file: "teamup_logo_tu_arrow_a.png", aspect: "aspect-square", circle: true },
+    { title: "TU arrow · heavy geometric", url: logoB.url, file: "teamup_logo_tu_arrow_b.png", aspect: "aspect-square", circle: true },
+    { title: "TU arrow · lime accent", url: logoC.url, file: "teamup_logo_tu_arrow_c.png", aspect: "aspect-square", circle: true },
   ] },
 ];
 
@@ -81,7 +89,10 @@ function DemoPage() {
                     ) : (
                       <img src={it.url} alt={it.title} loading="lazy" className={`${it.aspect} w-full rounded-xl bg-black object-cover`} />
                     )}
-                    <figcaption className="mt-2 text-xs font-semibold">{it.title}</figcaption>
+                    <figcaption className="mt-2 flex items-center gap-2 text-xs font-semibold">
+                      {it.circle && <img src={it.url} alt="" className="h-10 w-10 shrink-0 rounded-full" />}
+                      <span>{it.title}</span>
+                    </figcaption>
                     <a href={it.url} download={it.file} className="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">
                       Download {it.video ? "MP4" : "PNG"}
                     </a>
