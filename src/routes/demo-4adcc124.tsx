@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import motion from "@/assets/videos/teamup_demo_motion_v5.mp4.asset.json";
 import profilePic from "@/assets/instagram/profile_picture.png.asset.json";
-import reelTeammate from "@/assets/instagram/reel_lost_teammate.mp4.asset.json";
-import reelPassOn from "@/assets/instagram/reel_pass_on_spot.mp4.asset.json";
-import reelFindTeam from "@/assets/instagram/reel_find_team.mp4.asset.json";
+import reelTeammate from "@/assets/instagram/reel_missing_teammate.mp4.asset.json";
+import reelPassOn from "@/assets/instagram/reel_pass_on_spot_v2.mp4.asset.json";
+import reelSolo from "@/assets/instagram/reel_get_found_solo.mp4.asset.json";
+import reelFindAthlete from "@/assets/instagram/reel_find_athlete_team.mp4.asset.json";
 import postIntro from "@/assets/instagram/post_introducing.png.asset.json";
 import postHow from "@/assets/instagram/post_how_it_works.png.asset.json";
 import postBuilt from "@/assets/instagram/post_built_by_athletes.png.asset.json";
@@ -14,9 +15,10 @@ type PackItem = { title: string; url: string; file: string; video?: boolean; asp
 const PACK: { group: string; items: PackItem[] }[] = [
   { group: "Profile picture", items: [{ title: "Logo mark · 1080×1080", url: profilePic.url, file: "teamup_profile_picture.png", aspect: "aspect-square" }] },
   { group: "Reels · 9:16", items: [
-    { title: "Lost your teammate before race day?", url: reelTeammate.url, file: "teamup_reel_lost_teammate.mp4", video: true, aspect: "aspect-[9/16]" },
-    { title: "Can't race anymore? Pass on your spot", url: reelPassOn.url, file: "teamup_reel_pass_on_spot.mp4", video: true, aspect: "aspect-[9/16]" },
-    { title: "Solo? Find a team at your level", url: reelFindTeam.url, file: "teamup_reel_find_team.mp4", video: true, aspect: "aspect-[9/16]" },
+    { title: "Missing a teammate before comp day?", url: reelTeammate.url, file: "teamup_reel_missing_teammate.mp4", video: true, aspect: "aspect-[9/16]" },
+    { title: "Can't compete anymore? Pass on your spot", url: reelPassOn.url, file: "teamup_reel_pass_on_spot.mp4", video: true, aspect: "aspect-[9/16]" },
+    { title: "Solo? Get found by teams", url: reelSolo.url, file: "teamup_reel_get_found_solo.mp4", video: true, aspect: "aspect-[9/16]" },
+    { title: "Team missing an athlete?", url: reelFindAthlete.url, file: "teamup_reel_find_athlete_team.mp4", video: true, aspect: "aspect-[9/16]" },
   ] },
   { group: "Feed posts · 4:5", items: [
     { title: "Introducing TeamUp", url: postIntro.url, file: "teamup_post_introducing.png", aspect: "aspect-[4/5]" },
